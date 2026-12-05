@@ -1,0 +1,91 @@
+﻿===== PUBLIC LAYOUT =====
+import { Link, Outlet } from 'react-router-dom'
+import { useTheme } from '../app/providers/ThemeProvider.jsx'
+
+export default function PublicLayout() {
+  const { theme, toggleTheme } = useTheme()
+  return (
+    <div className="public-shell">
+      <header className="public-header">
+        <Link className="brand" to="/" aria-label="JB's Power Washing home">
+          <span className="brand__mark">JB</span>
+          <span className="brand__text">JB's <strong>Power Washing</strong></span>
+        </Link>
+        <nav className="public-nav" aria-label="Main navigation">
+          <Link to="/services">Services</Link>
+          <Link to="/about">About</Link>
+          <Link to="/gallery">Our work</Link>
+          <Link to="/contact">Contact</Link>
+        </nav>
+        <div className="public-header__actions">
+          <button className="icon-button" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>{theme === 'dark' ? 'â˜€' : 'â—'}</button>
+          <Link className="button button--primary button--small" to="/request-quote">Request a quote</Link>
+        </div>
+      </header>
+      <main><Outlet /></main>
+      <footer className="public-footer">
+        <div><strong>JB's Power Washing, LLC</strong><p>Professional exterior cleaning, with care in every detail.</p></div>
+        <span>Â© {new Date().getFullYear()} JB's Power Washing, LLC</span>
+      </footer>
+    </div>
+  )
+}
+===== CUSTOMER LAYOUT =====
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useTheme } from '../app/providers/ThemeProvider.jsx'
+
+export default function CustomerLayout() {
+  const { theme, toggleTheme } = useTheme()
+  return (
+    <div className="portal-shell">
+      <header className="portal-header">
+        <Link className="brand" to="/"><span className="brand__mark">JB</span><span className="brand__text">Customer <strong>Portal</strong></span></Link>
+        <div className="portal-header__actions"><button className="icon-button" type="button" onClick={toggleTheme} aria-label="Toggle theme">{theme === 'dark' ? 'â˜€' : 'â—'}</button><Link to="/" className="text-link">Visit website</Link></div>
+      </header>
+      <div className="portal-body">
+        <aside className="portal-sidebar" aria-label="Customer navigation">
+          <span className="sidebar-label">YOUR ACCOUNT</span>
+          <NavLink end to="/portal">Overview</NavLink>
+          <NavLink to="/portal/quotes">My quotes</NavLink>
+          <NavLink to="/portal/bookings">My bookings</NavLink>
+          <NavLink to="/portal/invoices">Invoices</NavLink>
+          <NavLink to="/portal/history">Service history</NavLink>
+          <NavLink to="/portal/settings">Settings</NavLink>
+        </aside>
+        <main className="portal-content"><Outlet /></main>
+      </div>
+    </div>
+  )
+}
+===== DASHBOARD LAYOUT =====
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useTheme } from '../app/providers/ThemeProvider.jsx'
+
+const links = [
+  ['Overview', '/dashboard'], ['Quotes', '/dashboard/quotes'], ['Bookings', '/dashboard/bookings'],
+  ['Calendar', '/dashboard/calendar'], ['Customers', '/dashboard/customers'], ['Staff', '/dashboard/staff'],
+  ['Services', '/dashboard/services'], ['Invoices', '/dashboard/invoices'], ['Payments', '/dashboard/payments'],
+  ['Expenses', '/dashboard/expenses'], ['Inventory', '/dashboard/inventory'], ['Equipment', '/dashboard/equipment'],
+  ['Marketing', '/dashboard/marketing'], ['Analytics', '/dashboard/analytics'], ['Notifications', '/dashboard/notifications'],
+  ['Website editor', '/dashboard/website'], ['Settings', '/dashboard/settings'],
+]
+
+export default function DashboardLayout() {
+  const { theme, toggleTheme } = useTheme()
+  return (
+    <div className="dashboard-shell">
+      <aside className="dashboard-sidebar">
+        <Link className="brand brand--dashboard" to="/dashboard"><span className="brand__mark">JB</span><span className="brand__text">JB's <strong>Workspace</strong></span></Link>
+        <span className="sidebar-label">WORKSPACE</span>
+        <nav className="dashboard-nav" aria-label="Dashboard navigation">
+          {links.map(([label, path], index) => <NavLink key={path} end={index === 0} to={path}><span className="nav-dot" aria-hidden="true" />{label}</NavLink>)}
+        </nav>
+        <div className="sidebar-bottom"><span className="sidebar-status"><i /> Workspace ready</span><button className="theme-toggle" type="button" onClick={toggleTheme}>{theme === 'dark' ? 'â˜€  Light appearance' : 'â—  Dark appearance'}</button></div>
+      </aside>
+      <div className="dashboard-main">
+        <header className="dashboard-topbar"><div><span className="eyebrow">BUSINESS MANAGEMENT</span><strong>JB's Power Washing, LLC</strong></div><span className="avatar" aria-label="Account">JB</span></header>
+        <main className="dashboard-content"><Outlet /></main>
+      </div>
+    </div>
+  )
+}

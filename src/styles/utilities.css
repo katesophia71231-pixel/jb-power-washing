@@ -1,0 +1,6 @@
+.text-muted { color: var(--text-muted) !important; }
+.text-primary { color: var(--primary) !important; }
+.surface { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.container { width: min(calc(100% - 48px), var(--content-width)); margin-inline: auto; }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
