@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../app/providers/AuthProvider.jsx";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -10,13 +11,17 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
 
-    if (password.length < 8) {
-      setMessage("Your password must contain at least 8 characters.");
+    if (password.length < 12 || password.length > 128) {
+      setMessage("Your password must contain between 12 and 128 characters.");
       return;
     }
 
@@ -30,9 +35,39 @@ export default function Register() {
       return;
     }
 
-    setMessage(
-      "Your details passed the form checks. Account creation is not connected yet, so no account has been created.",
-    );
+    const nameParts = name.trim().split(/\s+/);
+
+    if (nameParts.length < 2) {
+      setMessage("Please enter both your first and last name.");
+      return;
+    }
+
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(" ");
+
+    setSubmitting(true);
+
+    try {
+      await register({
+        firstName,
+        lastName,
+        email: email.trim(),
+        phone: phone.trim() || null,
+        password,
+      });
+
+      navigate("/login", {
+        replace: true,
+        state: {
+          registrationSuccess: true,
+          registeredEmail: email.trim(),
+        },
+      });
+    } catch (error) {
+      setMessage(error.message || "Unable to create your account.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -47,6 +82,7 @@ export default function Register() {
         <label className="auth-label" htmlFor="register-name">
           Full name
         </label>
+
         <input
           id="register-name"
           className="auth-input"
@@ -55,11 +91,13 @@ export default function Register() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
+          disabled={submitting}
         />
 
         <label className="auth-label" htmlFor="register-email">
           Email address
         </label>
+
         <input
           id="register-email"
           className="auth-input"
@@ -69,11 +107,13 @@ export default function Register() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
+          disabled={submitting}
         />
 
         <label className="auth-label" htmlFor="register-phone">
           Phone number <span className="auth-optional">Optional</span>
         </label>
+
         <input
           id="register-phone"
           className="auth-input"
@@ -82,27 +122,34 @@ export default function Register() {
           placeholder="Your phone number"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
+          disabled={submitting}
         />
 
         <label className="auth-label" htmlFor="register-password">
           Password
         </label>
+
         <div className="auth-password-wrap">
           <input
             id="register-password"
             className="auth-input"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder="At least 12 characters"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            minLength={8}
+            minLength={12}
+            maxLength={128}
             required
+            disabled={submitting}
           />
+
           <button
             className="auth-password-toggle"
             type="button"
             onClick={() => setShowPassword((value) => !value)}
+            disabled={submitting}
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? "Hide" : "Show"}
           </button>
@@ -111,6 +158,7 @@ export default function Register() {
         <label className="auth-label" htmlFor="register-confirm">
           Confirm password
         </label>
+
         <input
           id="register-confirm"
           className="auth-input"
@@ -120,6 +168,7 @@ export default function Register() {
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           required
+          disabled={submitting}
         />
 
         <label className="auth-checkbox auth-terms">
@@ -127,16 +176,18 @@ export default function Register() {
             type="checkbox"
             checked={accepted}
             onChange={(event) => setAccepted(event.target.checked)}
+            disabled={submitting}
           />
           <span>I agree to the account terms and privacy policy.</span>
         </label>
 
-        <button className="auth-submit" type="submit">
-          Create account <span aria-hidden="true">→</span>
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? "Creating account..." : "Create account"}
+          {!submitting && <span aria-hidden="true"> →</span>}
         </button>
 
         {message && (
-          <div className="auth-notice" role="status">
+          <div className="auth-notice" role="alert">
             {message}
           </div>
         )}

@@ -4,16 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1220" />
-    <meta name="description" content="JB's Power Washing, LLC — professional exterior cleaning and property care." />
+    <meta
+      name="description"
+      content="JB's Power Washing, LLC — professional exterior cleaning and property care."
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       try {
-        const savedTheme = localStorage.getItem('jb-power-washing-theme')
-        const initialTheme = savedTheme === 'light' || savedTheme === 'dark'
-          ? savedTheme
-          : (location.pathname.startsWith('/dashboard') ? 'dark' : 'light')
-        document.documentElement.dataset.theme = initialTheme
-        document.documentElement.style.colorScheme = initialTheme
+        const savedTheme = localStorage.getItem("jb-power-washing-theme");
+        const initialTheme =
+          savedTheme === "light" || savedTheme === "dark"
+            ? savedTheme
+            : location.pathname.startsWith("/dashboard")
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = initialTheme;
+        document.documentElement.style.colorScheme = initialTheme;
       } catch {}
     </script>
     <title>JB's Power Washing, LLC</title>

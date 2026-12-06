@@ -1,3 +1,2544 @@
-@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@keyframes toast-in { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* ==========================================
+   JB'S POWER WASHING — MOTION SYSTEM
+   ========================================== */
+
+:root {
+  --motion-fast: 160ms;
+  --motion-normal: 280ms;
+  --motion-smooth: 450ms;
+  --motion-slow: 650ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================
+   PAGE TRANSITIONS
+   ========================================== */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes page-enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes page-enter-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.route-transition {
+  width: 100%;
+  min-width: 0;
+  animation: page-enter 480ms var(--motion-ease) both;
+  transform-origin: center top;
+  will-change: opacity, transform;
+}
+
+/* ==========================================
+   GENERAL ENTRANCE ANIMATIONS
+   ========================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-left {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-right {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zoom-in-soft {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================
+   STAGGERED ANIMATION UTILITIES
+   ========================================== */
+
+.animate-in {
+  animation: fade-up 600ms var(--motion-ease) both;
+}
+
+.animate-fade {
+  animation: fade-in 500ms ease both;
+}
+
+.animate-up {
+  animation: fade-up 600ms var(--motion-ease) both;
+}
+
+.animate-down {
+  animation: fade-down 550ms var(--motion-ease) both;
+}
+
+.animate-left {
+  animation: fade-left 550ms var(--motion-ease) both;
+}
+
+.animate-right {
+  animation: fade-right 550ms var(--motion-ease) both;
+}
+
+.animate-zoom {
+  animation: zoom-in-soft 550ms var(--motion-ease) both;
+}
+
+.animate-pop {
+  animation: pop-in 450ms var(--motion-spring) both;
+}
+
+.stagger-children > * {
+  animation: fade-up 550ms var(--motion-ease) both;
+}
+
+.stagger-children > *:nth-child(1) {
+  animation-delay: 50ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 150ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 200ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 250ms;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 300ms;
+}
+.stagger-children > *:nth-child(7) {
+  animation-delay: 350ms;
+}
+.stagger-children > *:nth-child(8) {
+  animation-delay: 400ms;
+}
+
+/* ==========================================
+   DASHBOARD AND PORTAL CARDS
+   ========================================== */
+
+.dashboard-stat-card,
+.portal-stat-card,
+.dashboard-card,
+.portal-panel,
+.dashboard-panel {
+  transition:
+    transform var(--motion-smooth) var(--motion-ease),
+    box-shadow var(--motion-smooth) var(--motion-ease),
+    border-color var(--motion-normal) ease;
+}
+
+.dashboard-stat-card:hover,
+.portal-stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.dashboard-card:hover,
+.portal-panel:hover,
+.dashboard-panel:hover {
+  border-color: var(--border-strong, var(--border));
+}
+
+/* ==========================================
+   BUTTON INTERACTIONS
+   ========================================== */
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+.site-header__quote,
+.dashboard-nav-link,
+.portal-nav-link,
+.portal-secondary-button,
+.portal-primary-button {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) ease,
+    border-color var(--motion-normal) ease,
+    color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   NAVIGATION INTERACTIONS
+   ========================================== */
+
+.dashboard-nav-link,
+.portal-nav-link,
+.site-nav__link {
+  transition:
+    color var(--motion-normal) ease,
+    background var(--motion-normal) ease,
+    transform var(--motion-normal) var(--motion-ease);
+}
+
+.dashboard-nav-link:hover,
+.portal-nav-link:hover,
+.site-nav__link:hover {
+  transform: translateX(4px);
+}
+
+.dashboard-nav-icon,
+.portal-nav-icon {
+  transition:
+    transform var(--motion-smooth) var(--motion-spring),
+    color var(--motion-normal) ease;
+}
+
+.dashboard-nav-link:hover .dashboard-nav-icon,
+.portal-nav-link:hover .portal-nav-icon {
+  transform: scale(1.12);
+}
+
+/* ==========================================
+   ICON MOTION
+   ========================================== */
+
+.site-theme-toggle svg,
+.dashboard-theme-icon svg,
+.portal-account-chevron svg {
+  transition: transform 350ms var(--motion-spring);
+}
+
+.site-theme-toggle:hover svg,
+.dashboard-theme-button:hover svg {
+  transform: rotate(35deg);
+}
+
+.portal-account-trigger--open .portal-account-chevron svg {
+  transform: rotate(180deg);
+}
+
+/* ==========================================
+   TABLE INTERACTIONS
+   ========================================== */
+
+.portal-table tbody tr,
+.dashboard-table tbody tr {
+  transition:
+    background-color var(--motion-normal) ease,
+    transform var(--motion-normal) var(--motion-ease);
+}
+
+.portal-table tbody tr:hover,
+.dashboard-table tbody tr:hover {
+  transform: translateX(3px);
+}
+
+/* ==========================================
+   DROPDOWN AND OVERLAY MOTION
+   ========================================== */
+
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.portal-account-dropdown {
+  animation: dropdown-enter 220ms var(--motion-ease) both;
+}
+
+.dashboard-backdrop,
+.portal-mobile-backdrop {
+  animation: backdrop-enter 220ms ease both;
+}
+
+/* ==========================================
+   FORM INTERACTIONS
+   ========================================== */
+
+input,
+textarea,
+select {
+  transition:
+    border-color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease,
+    background-color var(--motion-normal) ease;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+/* ==========================================
+   TOASTS AND FEEDBACK
+   ========================================== */
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* ==========================================
+   SHIMMER AND LOADING
+   ========================================== */
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(59, 130, 246, 0);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.15);
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .route-transition {
+    will-change: auto;
+  }
+}
+
+/* ==========================================
+   JB'S POWER WASHING — INTERFACE MOTION
+   BATCH 1: CARDS, TABLES & BUTTONS
+========================================== */
+
+@keyframes jb-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jb-row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Statistics and dashboard cards */
+.dashboard-stat-card,
+.portal-stat-card,
+.dashboard-card,
+.portal-panel,
+.dashboard-panel {
+  animation: jb-card-enter 550ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+/* Staggered statistics */
+.dashboard-stat-grid > :nth-child(1),
+.portal-stat-grid > :nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.dashboard-stat-grid > :nth-child(2),
+.portal-stat-grid > :nth-child(2) {
+  animation-delay: 110ms;
+}
+
+.dashboard-stat-grid > :nth-child(3),
+.portal-stat-grid > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.dashboard-stat-grid > :nth-child(4),
+.portal-stat-grid > :nth-child(4) {
+  animation-delay: 250ms;
+}
+
+/* Card hover movement */
+.dashboard-stat-card,
+.portal-stat-card,
+.dashboard-card {
+  transition:
+    transform 240ms ease,
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}
+
+.dashboard-stat-card:hover,
+.portal-stat-card:hover,
+.dashboard-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Table row entrances */
+.portal-table tbody tr,
+.dashboard-table tbody tr {
+  animation: jb-row-enter 400ms ease both;
+}
+
+.portal-table tbody tr:nth-child(1),
+.dashboard-table tbody tr:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.portal-table tbody tr:nth-child(2),
+.dashboard-table tbody tr:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.portal-table tbody tr:nth-child(3),
+.dashboard-table tbody tr:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.portal-table tbody tr:nth-child(4),
+.dashboard-table tbody tr:nth-child(4) {
+  animation-delay: 160ms;
+}
+
+.portal-table tbody tr:nth-child(5),
+.dashboard-table tbody tr:nth-child(5) {
+  animation-delay: 200ms;
+}
+
+/* Buttons */
+button,
+a[role="button"],
+[role="button"] {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+button:not(:disabled):hover,
+a[role="button"]:hover,
+[role="button"]:not([aria-disabled="true"]):hover {
+  transform: translateY(-2px);
+}
+
+button:not(:disabled):active,
+a[role="button"]:active,
+[role="button"]:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Interactive panels */
+.portal-panel,
+.dashboard-panel {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-stat-card,
+  .portal-stat-card,
+  .dashboard-card,
+  .portal-panel,
+  .dashboard-panel,
+  .portal-table tbody tr,
+  .dashboard-table tbody tr {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================
+   BATCH 2 — NAVIGATION & SIDEBAR MOTION
+========================================== */
+
+@keyframes jb-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes jb-indicator-enter {
+  from {
+    opacity: 0;
+    transform: scaleY(0.25);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes jb-brand-glow {
+  0%,
+  100% {
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.2);
+  }
+  50% {
+    box-shadow: 0 7px 24px rgba(37, 99, 235, 0.34);
+  }
+}
+
+/* Dashboard navigation entrance */
+.dashboard-nav-group {
+  animation: jb-nav-enter 420ms var(--motion-ease) both;
+}
+
+.dashboard-nav-group:nth-child(1) {
+  animation-delay: 60ms;
+}
+.dashboard-nav-group:nth-child(2) {
+  animation-delay: 120ms;
+}
+.dashboard-nav-group:nth-child(3) {
+  animation-delay: 180ms;
+}
+.dashboard-nav-group:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+/* Dashboard links */
+.dashboard-nav-link {
+  transition:
+    transform 240ms var(--motion-ease),
+    background 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dashboard-nav-link:hover {
+  transform: translateX(5px);
+}
+
+.dashboard-nav-link.is-active {
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.035);
+}
+
+.dashboard-nav-link.is-active::before {
+  transform-origin: center;
+  animation: jb-indicator-enter 300ms var(--motion-ease) both;
+}
+
+.dashboard-nav-icon {
+  transition:
+    transform 280ms var(--motion-spring),
+    color 220ms ease;
+}
+
+.dashboard-nav-link:hover .dashboard-nav-icon {
+  transform: translateX(2px) scale(1.13);
+}
+
+/* Customer portal navigation */
+.portal-nav-link {
+  transition:
+    transform 240ms var(--motion-ease),
+    color 220ms ease,
+    background 220ms ease;
+}
+
+.portal-nav-link:hover {
+  transform: translateX(5px);
+}
+
+.portal-nav-icon {
+  transition: transform 280ms var(--motion-spring);
+}
+
+.portal-nav-link:hover .portal-nav-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+.portal-nav-arrow {
+  transition:
+    opacity 200ms ease,
+    transform 220ms var(--motion-spring);
+  transform: translateX(-5px);
+}
+
+.portal-nav-link:hover .portal-nav-arrow,
+.portal-nav-link--active .portal-nav-arrow {
+  transform: translateX(0);
+}
+
+/* Public website navigation */
+.site-nav__link {
+  position: relative;
+  transition:
+    color 220ms ease,
+    transform 220ms var(--motion-ease);
+}
+
+.site-nav__link:hover {
+  transform: translateY(-2px);
+}
+
+.site-nav__link::after {
+  transform-origin: center;
+  transition:
+    transform 260ms var(--motion-ease),
+    opacity 220ms ease;
+}
+
+/* Brand mark */
+.dashboard-brand-mark,
+.portal-brand-mark,
+.site-brand__mark,
+.auth-brand-mark {
+  transition:
+    transform 300ms var(--motion-spring),
+    box-shadow 300ms ease;
+}
+
+.dashboard-brand:hover .dashboard-brand-mark,
+.portal-brand:hover .portal-brand-mark,
+.site-brand:hover .site-brand__mark {
+  transform: rotate(-5deg) scale(1.06);
+  animation: jb-brand-glow 1.8s ease-in-out infinite;
+}
+
+/* Account dropdown */
+.portal-account-dropdown {
+  transform-origin: bottom left;
+  animation: dropdown-enter 260ms var(--motion-spring) both;
+}
+
+.portal-account-trigger {
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms var(--motion-ease);
+}
+
+.portal-account-trigger:hover {
+  transform: translateY(-2px);
+}
+
+.portal-dropdown-item {
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    padding-left 180ms ease;
+}
+
+.portal-dropdown-item:hover {
+  padding-left: 17px;
+}
+
+/* Mobile navigation */
+@media (max-width: 700px) {
+  .site-nav--open {
+    animation: jb-nav-enter 260ms var(--motion-ease) both;
+  }
+
+  .portal-sidebar--open {
+    animation: jb-nav-enter 300ms var(--motion-ease) both;
+  }
+
+  .dashboard-sidebar.is-open {
+    animation: jb-nav-enter 300ms var(--motion-ease) both;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-nav-group,
+  .dashboard-nav-link.is-active::before,
+  .dashboard-brand:hover .dashboard-brand-mark,
+  .portal-brand:hover .portal-brand-mark,
+  .site-brand:hover .site-brand__mark,
+  .site-nav--open,
+  .portal-sidebar--open,
+  .dashboard-sidebar.is-open {
+    animation: none !important;
+  }
+}
+
+/* ==========================================
+   HOMEPAGE SCROLL REVEALS
+   ========================================== */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0);
+  transition:
+    opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal="left"] {
+  transform: translate3d(-48px, 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(48px, 0, 0);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered cards */
+
+[data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 35px, 0) scale(0.97);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal-stagger].is-revealed > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+[data-reveal-stagger].is-revealed > *:nth-child(1) {
+  transition-delay: 80ms;
+}
+
+[data-reveal-stagger].is-revealed > *:nth-child(2) {
+  transition-delay: 180ms;
+}
+
+[data-reveal-stagger].is-revealed > *:nth-child(3) {
+  transition-delay: 280ms;
+}
+
+[data-reveal-stagger].is-revealed > *:nth-child(4) {
+  transition-delay: 380ms;
+}
+
+/* Hero entrance */
+
+[data-hero-reveal] {
+  animation: hero-content-enter 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-content[data-hero-reveal] {
+  animation-delay: 120ms;
+}
+
+.hero-bottom[data-hero-reveal] {
+  animation-delay: 550ms;
+}
+
+@keyframes hero-content-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 35px, 0);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+/* Card and image interactions */
+
+.service-card {
+  transition:
+    transform 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 450ms ease;
+}
+
+.service-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 24px 55px rgba(15, 23, 42, 0.13);
+}
+
+.service-card img,
+.gallery-image img,
+.about-image img {
+  transition:
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 700ms ease;
+}
+
+.service-card:hover img,
+.gallery-image:hover img {
+  transform: scale(1.075);
+}
+
+.about-image:hover img {
+  transform: scale(1.035);
+}
+
+.benefit {
+  transition:
+    transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 350ms ease;
+}
+
+.benefit:hover {
+  transform: translateX(7px);
+}
+
+/* Form success entrance */
+
+.success-message {
+  animation: success-message-enter 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes success-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-hero-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
+
+/* Dashboard overview — animated entrance system */
+
+@keyframes overview-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes overview-panel-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes overview-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes overview-row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Statistic cards */
+.overview-stats > .overview-stat {
+  animation: overview-card-enter 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.overview-stats > .overview-stat:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.overview-stats > .overview-stat:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.overview-stats > .overview-stat:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.overview-stats > .overview-stat:nth-child(4) {
+  animation-delay: 320ms;
+}
+
+.overview-stat {
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+.overview-stat:hover {
+  transform: translateY(-6px);
+}
+
+/* Main dashboard panels */
+.overview-main-grid > .overview-panel,
+.overview-bottom-grid > .overview-panel {
+  animation: overview-panel-enter 750ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.overview-main-grid > .overview-panel:nth-child(2),
+.overview-bottom-grid > .overview-panel:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.overview-bottom-grid {
+  animation-delay: 180ms;
+}
+
+.overview-panel {
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.overview-panel:hover {
+  transform: translateY(-3px);
+}
+
+/* Revenue chart bars */
+.overview-chart-bar {
+  transform-origin: bottom;
+  animation: overview-bar-grow 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.overview-chart-column:nth-child(1) .overview-chart-bar {
+  animation-delay: 100ms;
+}
+
+.overview-chart-column:nth-child(2) .overview-chart-bar {
+  animation-delay: 170ms;
+}
+
+.overview-chart-column:nth-child(3) .overview-chart-bar {
+  animation-delay: 240ms;
+}
+
+.overview-chart-column:nth-child(4) .overview-chart-bar {
+  animation-delay: 310ms;
+}
+
+.overview-chart-column:nth-child(5) .overview-chart-bar {
+  animation-delay: 380ms;
+}
+
+.overview-chart-column:nth-child(6) .overview-chart-bar {
+  animation-delay: 450ms;
+}
+
+.overview-chart-column:nth-child(7) .overview-chart-bar {
+  animation-delay: 520ms;
+}
+
+/* Upcoming jobs */
+.overview-job {
+  animation: overview-row-enter 550ms ease both;
+}
+
+.overview-job:nth-child(1) {
+  animation-delay: 100ms;
+}
+
+.overview-job:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.overview-job:nth-child(3) {
+  animation-delay: 260ms;
+}
+
+.overview-job:nth-child(4) {
+  animation-delay: 340ms;
+}
+
+/* Recent activity */
+.overview-activity-item {
+  animation: overview-row-enter 550ms ease both;
+}
+
+.overview-activity-item:nth-child(1) {
+  animation-delay: 100ms;
+}
+
+.overview-activity-item:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.overview-activity-item:nth-child(3) {
+  animation-delay: 260ms;
+}
+
+.overview-activity-item:nth-child(4) {
+  animation-delay: 340ms;
+}
+
+/* Interactive details */
+.overview-job,
+.overview-activity-item {
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.overview-job:hover,
+.overview-activity-item:hover {
+  transform: translateX(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-stats > .overview-stat,
+  .overview-main-grid > .overview-panel,
+  .overview-bottom-grid > .overview-panel,
+  .overview-chart-bar,
+  .overview-job,
+  .overview-activity-item {
+    animation: none !important;
+  }
+
+  .overview-stat,
+  .overview-panel,
+  .overview-job,
+  .overview-activity-item {
+    transition: none !important;
+  }
+}
+
+/* Customer portal overview animations */
+
+@keyframes portal-stat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes portal-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portal-activity-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.portal-page > .portal-stat-grid > .portal-stat-card {
+  animation: portal-stat-enter 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.portal-page > .portal-stat-grid > .portal-stat-card:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.portal-page > .portal-stat-grid > .portal-stat-card:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.portal-page > .portal-stat-grid > .portal-stat-card:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.portal-page > .portal-stat-grid > .portal-stat-card:nth-child(4) {
+  animation-delay: 320ms;
+}
+
+.portal-page > .portal-content-grid > .portal-panel {
+  animation: portal-panel-enter 750ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.portal-page > .portal-content-grid > .portal-panel:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.portal-page > .portal-recent-panel {
+  animation: portal-panel-enter 800ms cubic-bezier(0.2, 0.75, 0.25, 1) 220ms
+    both;
+}
+
+.portal-quick-links > a {
+  transition:
+    transform 240ms ease,
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.portal-quick-links > a:hover {
+  transform: translateX(6px);
+}
+
+.portal-quick-links > a:hover .portal-quick-icon {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.portal-quick-icon {
+  transition: transform 240ms ease;
+}
+
+.portal-activity-item {
+  animation: portal-activity-enter 550ms ease both;
+}
+
+.portal-activity-item:nth-child(1) {
+  animation-delay: 100ms;
+}
+
+.portal-activity-item:nth-child(2) {
+  animation-delay: 170ms;
+}
+
+.portal-activity-item:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.portal-activity-item:nth-child(4) {
+  animation-delay: 310ms;
+}
+
+.portal-stat-card {
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.portal-stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.portal-panel {
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.portal-panel:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-page > .portal-stat-grid > .portal-stat-card,
+  .portal-page > .portal-content-grid > .portal-panel,
+  .portal-page > .portal-recent-panel,
+  .portal-activity-item {
+    animation: none !important;
+  }
+
+  .portal-quick-links > a,
+  .portal-quick-icon,
+  .portal-stat-card,
+  .portal-panel {
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   CUSTOMER PORTAL — TABLES AND INTERACTIONS
+========================================= */
+
+@keyframes portal-table-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portal-history-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes portal-field-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Table rows */
+.portal-table tbody tr {
+  animation: portal-table-row-enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.portal-table tbody tr:nth-child(1) {
+  animation-delay: 50ms;
+}
+.portal-table tbody tr:nth-child(2) {
+  animation-delay: 100ms;
+}
+.portal-table tbody tr:nth-child(3) {
+  animation-delay: 150ms;
+}
+.portal-table tbody tr:nth-child(4) {
+  animation-delay: 200ms;
+}
+.portal-table tbody tr:nth-child(5) {
+  animation-delay: 250ms;
+}
+.portal-table tbody tr:nth-child(6) {
+  animation-delay: 300ms;
+}
+.portal-table tbody tr:nth-child(7) {
+  animation-delay: 350ms;
+}
+.portal-table tbody tr:nth-child(8) {
+  animation-delay: 400ms;
+}
+
+/* Table hover */
+.portal-table tbody tr {
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.portal-table tbody tr:hover {
+  transform: translateX(3px);
+}
+
+/* Filters */
+.portal-filter {
+  position: relative;
+  overflow: hidden;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.portal-filter:hover {
+  transform: translateY(-2px);
+}
+
+.portal-filter:active {
+  transform: scale(0.96);
+}
+
+.portal-filter--active {
+  box-shadow: 0 4px 14px rgba(30, 100, 210, 0.14);
+}
+
+/* Invoice summary cards */
+.portal-invoice-summary > .portal-panel {
+  animation: portal-stat-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.portal-invoice-summary > .portal-panel:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+.portal-invoice-summary > .portal-panel:nth-child(2) {
+  animation-delay: 170ms;
+}
+
+.portal-invoice-summary > .portal-panel:nth-child(3) {
+  animation-delay: 260ms;
+}
+
+.portal-invoice-summary > .portal-panel:hover {
+  transform: translateY(-5px);
+}
+
+/* Service history timeline */
+.portal-history-item {
+  animation: portal-history-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.portal-history-item:nth-child(2) {
+  animation-delay: 80ms;
+}
+.portal-history-item:nth-child(3) {
+  animation-delay: 160ms;
+}
+.portal-history-item:nth-child(4) {
+  animation-delay: 240ms;
+}
+.portal-history-item:nth-child(5) {
+  animation-delay: 320ms;
+}
+.portal-history-item:nth-child(6) {
+  animation-delay: 400ms;
+}
+
+.portal-history-item:hover {
+  transform: translateX(5px);
+}
+
+.portal-history-marker {
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.portal-history-item:hover .portal-history-marker {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(45, 125, 220, 0.09);
+}
+
+/* Settings form fields */
+.portal-settings-grid > .portal-form-field {
+  animation: portal-field-enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.portal-settings-grid > .portal-form-field:nth-child(1) {
+  animation-delay: 50ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(2) {
+  animation-delay: 100ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(3) {
+  animation-delay: 150ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(4) {
+  animation-delay: 200ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(5) {
+  animation-delay: 250ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(6) {
+  animation-delay: 300ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(7) {
+  animation-delay: 350ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(8) {
+  animation-delay: 400ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(9) {
+  animation-delay: 450ms;
+}
+.portal-settings-grid > .portal-form-field:nth-child(10) {
+  animation-delay: 500ms;
+}
+
+/* Form focus */
+.portal-form-field input,
+.portal-form-field textarea,
+.portal-form-field select {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+.portal-form-field input:focus,
+.portal-form-field textarea:focus,
+.portal-form-field select:focus {
+  transform: translateY(-1px);
+}
+
+/* Settings actions */
+.portal-settings-actions {
+  transition: transform 250ms ease;
+}
+
+.portal-primary-button {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+.portal-primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.portal-primary-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .portal-table tbody tr,
+  .portal-invoice-summary > .portal-panel,
+  .portal-history-item,
+  .portal-settings-grid > .portal-form-field {
+    animation: none !important;
+  }
+
+  .portal-table tbody tr,
+  .portal-filter,
+  .portal-history-item,
+  .portal-history-marker,
+  .portal-form-field input,
+  .portal-form-field textarea,
+  .portal-form-field select,
+  .portal-primary-button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   CUSTOMER PORTAL — DETAILS AND MODALS
+========================================= */
+
+@keyframes portal-modal-backdrop-enter {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(5px);
+  }
+}
+
+@keyframes portal-modal-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes portal-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.portal-page > .portal-panel {
+  animation: portal-detail-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.portal-page > .portal-panel:nth-of-type(2) {
+  animation-delay: 100ms;
+}
+
+.portal-page > .portal-panel:nth-of-type(3) {
+  animation-delay: 200ms;
+}
+
+.portal-detail-list > div {
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.portal-detail-list > div:hover {
+  transform: translateX(4px);
+}
+
+.portal-modal-backdrop {
+  animation: portal-modal-backdrop-enter 220ms ease both;
+}
+
+.portal-invoice-modal {
+  animation: portal-modal-content-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    both;
+  transform-origin: center;
+}
+
+.portal-modal-heading button {
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.portal-modal-heading button:hover {
+  transform: rotate(90deg);
+}
+
+.portal-modal-heading button:active {
+  transform: scale(0.9);
+}
+
+.portal-detail-list > div {
+  animation: portal-detail-enter 400ms ease both;
+}
+
+.portal-detail-list > div:nth-child(2) {
+  animation-delay: 50ms;
+}
+.portal-detail-list > div:nth-child(3) {
+  animation-delay: 100ms;
+}
+.portal-detail-list > div:nth-child(4) {
+  animation-delay: 150ms;
+}
+.portal-detail-list > div:nth-child(5) {
+  animation-delay: 200ms;
+}
+.portal-detail-list > div:nth-child(6) {
+  animation-delay: 250ms;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .portal-modal-backdrop,
+  .portal-invoice-modal,
+  .portal-page > .portal-panel,
+  .portal-detail-list > div {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   DASHBOARD MOTION — BATCH 6
+   ANALYTICS / BOOKINGS / CALENDAR / CRM
+========================================= */
+
+@keyframes dashboard-module-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes dashboard-stat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dashboard-row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dashboard-chart-enter {
+  from {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes dashboard-overlay-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dashboard-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Module page entrances */
+.analytics-page,
+.bookings-page,
+.calendar-page,
+.crm-page {
+  animation: dashboard-module-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Analytics KPI cards */
+.analytics-kpi-grid > .analytics-kpi {
+  animation: dashboard-stat-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.analytics-kpi-grid > .analytics-kpi:nth-child(1) {
+  animation-delay: 60ms;
+}
+.analytics-kpi-grid > .analytics-kpi:nth-child(2) {
+  animation-delay: 130ms;
+}
+.analytics-kpi-grid > .analytics-kpi:nth-child(3) {
+  animation-delay: 200ms;
+}
+.analytics-kpi-grid > .analytics-kpi:nth-child(4) {
+  animation-delay: 270ms;
+}
+
+.analytics-kpi {
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.analytics-kpi:hover {
+  transform: translateY(-5px);
+}
+
+.analytics-kpi-icon {
+  transition: transform 300ms ease;
+}
+
+.analytics-kpi:hover .analytics-kpi-icon {
+  transform: scale(1.1) rotate(-7deg);
+}
+
+/* Analytics panels */
+.analytics-secondary-grid > .analytics-panel,
+.analytics-page > .analytics-panel {
+  animation: dashboard-module-enter 750ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.analytics-secondary-grid > .analytics-panel:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.analytics-service-panel {
+  animation-delay: 220ms !important;
+}
+
+.analytics-status-row,
+.analytics-service-row {
+  animation: dashboard-row-enter 450ms ease both;
+}
+
+.analytics-status-row:nth-child(2),
+.analytics-service-row:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.analytics-status-row:nth-child(3),
+.analytics-service-row:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.analytics-status-row:nth-child(4),
+.analytics-service-row:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.analytics-status-row:nth-child(5),
+.analytics-service-row:nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.analytics-collection-bar,
+.analytics-progress-track {
+  overflow: hidden;
+}
+
+.analytics-collection-bar > *,
+.analytics-progress-track > * {
+  transition: width 850ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Booking statistics */
+.booking-stats > .booking-stat-card {
+  animation: dashboard-stat-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.booking-stats > .booking-stat-card:nth-child(1) {
+  animation-delay: 60ms;
+}
+.booking-stats > .booking-stat-card:nth-child(2) {
+  animation-delay: 130ms;
+}
+.booking-stats > .booking-stat-card:nth-child(3) {
+  animation-delay: 200ms;
+}
+.booking-stats > .booking-stat-card:nth-child(4) {
+  animation-delay: 270ms;
+}
+
+.booking-stat-card {
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.booking-stat-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Booking table */
+.booking-table tbody tr {
+  animation: dashboard-row-enter 420ms ease both;
+}
+
+.booking-table tbody tr:nth-child(2) {
+  animation-delay: 45ms;
+}
+.booking-table tbody tr:nth-child(3) {
+  animation-delay: 90ms;
+}
+.booking-table tbody tr:nth-child(4) {
+  animation-delay: 135ms;
+}
+.booking-table tbody tr:nth-child(5) {
+  animation-delay: 180ms;
+}
+.booking-table tbody tr:nth-child(6) {
+  animation-delay: 225ms;
+}
+.booking-table tbody tr:nth-child(7) {
+  animation-delay: 270ms;
+}
+.booking-table tbody tr:nth-child(8) {
+  animation-delay: 315ms;
+}
+
+.booking-id-button,
+.booking-view-button {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+.booking-id-button:hover,
+.booking-view-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Calendar summary */
+.calendar-summary > .calendar-summary-card {
+  animation: dashboard-stat-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.calendar-summary > .calendar-summary-card:nth-child(2) {
+  animation-delay: 100ms;
+}
+
+.calendar-summary > .calendar-summary-card:nth-child(3) {
+  animation-delay: 200ms;
+}
+
+.calendar-summary-card {
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.calendar-summary-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Calendar appointments */
+.calendar-event,
+.calendar-month-event,
+.calendar-day-appointment {
+  animation: dashboard-row-enter 400ms ease both;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.calendar-event:hover,
+.calendar-month-event:hover,
+.calendar-day-appointment:hover {
+  transform: translateY(-3px);
+}
+
+.calendar-day-column,
+.calendar-month-cell {
+  transition: background-color 220ms ease;
+}
+
+/* Customer statistics */
+.crm-stats > .crm-stat {
+  animation: dashboard-stat-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.crm-stats > .crm-stat:nth-child(1) {
+  animation-delay: 60ms;
+}
+.crm-stats > .crm-stat:nth-child(2) {
+  animation-delay: 130ms;
+}
+.crm-stats > .crm-stat:nth-child(3) {
+  animation-delay: 200ms;
+}
+.crm-stats > .crm-stat:nth-child(4) {
+  animation-delay: 270ms;
+}
+
+.crm-stat {
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.crm-stat:hover {
+  transform: translateY(-5px);
+}
+
+/* Customer table */
+.crm-table tbody tr {
+  animation: dashboard-row-enter 420ms ease both;
+}
+
+.crm-table tbody tr:nth-child(2) {
+  animation-delay: 45ms;
+}
+.crm-table tbody tr:nth-child(3) {
+  animation-delay: 90ms;
+}
+.crm-table tbody tr:nth-child(4) {
+  animation-delay: 135ms;
+}
+.crm-table tbody tr:nth-child(5) {
+  animation-delay: 180ms;
+}
+.crm-table tbody tr:nth-child(6) {
+  animation-delay: 225ms;
+}
+.crm-table tbody tr:nth-child(7) {
+  animation-delay: 270ms;
+}
+.crm-table tbody tr:nth-child(8) {
+  animation-delay: 315ms;
+}
+
+.crm-avatar,
+.crm-profile-avatar {
+  transition: transform 250ms ease;
+}
+
+.crm-table tbody tr:hover .crm-avatar {
+  transform: scale(1.1);
+}
+
+/* Customer detail drawer */
+.crm-overlay {
+  animation: dashboard-overlay-enter 220ms ease both;
+}
+
+.crm-detail-panel {
+  animation: dashboard-drawer-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Modals */
+.booking-modal-backdrop,
+.crm-overlay {
+  backdrop-filter: blur(4px);
+}
+
+.booking-modal,
+.crm-form-modal {
+  animation: portal-modal-content-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    both;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .analytics-page,
+  .bookings-page,
+  .calendar-page,
+  .crm-page,
+  .analytics-kpi,
+  .analytics-panel,
+  .analytics-status-row,
+  .analytics-service-row,
+  .booking-stat-card,
+  .booking-table tbody tr,
+  .calendar-summary-card,
+  .calendar-event,
+  .calendar-month-event,
+  .calendar-day-appointment,
+  .crm-stat,
+  .crm-table tbody tr,
+  .crm-overlay,
+  .crm-detail-panel,
+  .booking-modal,
+  .crm-form-modal {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* =========================================
+   DASHBOARD MOTION — BATCH 7
+   INVOICES / QUOTES / PAYMENTS / SETTINGS
+========================================= */
+
+@keyframes finance-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes finance-row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes settings-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes settings-indicator-enter {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* Page entrances */
+.invoices-page,
+.quotes-page,
+.ops-page,
+.workspace-settings-page {
+  animation: dashboard-module-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Invoice and quote statistics */
+.invoices-stats > .invoices-stat,
+.quotes-stats > .quotes-stat,
+.ops-stats > article {
+  animation: finance-card-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.invoices-stats > :nth-child(1),
+.quotes-stats > :nth-child(1),
+.ops-stats > :nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.invoices-stats > :nth-child(2),
+.quotes-stats > :nth-child(2),
+.ops-stats > :nth-child(2) {
+  animation-delay: 130ms;
+}
+
+.invoices-stats > :nth-child(3),
+.quotes-stats > :nth-child(3),
+.ops-stats > :nth-child(3) {
+  animation-delay: 200ms;
+}
+
+.invoices-stats > :nth-child(4),
+.quotes-stats > :nth-child(4),
+.ops-stats > :nth-child(4) {
+  animation-delay: 270ms;
+}
+
+/* Financial tables */
+.invoices-table tbody tr,
+.quotes-table tbody tr,
+.ops-table tbody tr {
+  animation: finance-row-enter 420ms ease both;
+}
+
+.invoices-table tbody tr:nth-child(2),
+.quotes-table tbody tr:nth-child(2),
+.ops-table tbody tr:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.invoices-table tbody tr:nth-child(3),
+.quotes-table tbody tr:nth-child(3),
+.ops-table tbody tr:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.invoices-table tbody tr:nth-child(4),
+.quotes-table tbody tr:nth-child(4),
+.ops-table tbody tr:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.invoices-table tbody tr:nth-child(5),
+.quotes-table tbody tr:nth-child(5),
+.ops-table tbody tr:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.invoices-table tbody tr:nth-child(6),
+.quotes-table tbody tr:nth-child(6),
+.ops-table tbody tr:nth-child(6) {
+  animation-delay: 225ms;
+}
+
+.invoices-table tbody tr:nth-child(7),
+.quotes-table tbody tr:nth-child(7),
+.ops-table tbody tr:nth-child(7) {
+  animation-delay: 270ms;
+}
+
+.invoices-table tbody tr:nth-child(8),
+.quotes-table tbody tr:nth-child(8),
+.ops-table tbody tr:nth-child(8) {
+  animation-delay: 315ms;
+}
+
+/* Table actions */
+.invoice-id-button,
+.invoice-view-button,
+.quotes-id-button,
+.quotes-view-button,
+.ops-text-button {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+.invoice-id-button:hover,
+.invoice-view-button:hover,
+.quotes-id-button:hover,
+.quotes-view-button:hover,
+.ops-text-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Invoice and quote modals */
+.invoices-overlay,
+.quotes-overlay,
+.ops-overlay {
+  animation: dashboard-overlay-enter 220ms ease both;
+  backdrop-filter: blur(4px);
+}
+
+.invoices-modal,
+.quotes-modal,
+.ops-modal {
+  animation: portal-modal-content-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    both;
+  transform-origin: center;
+}
+
+/* Invoice and quote detail drawers */
+.invoices-detail-panel,
+.quotes-detail-panel {
+  animation: dashboard-drawer-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.invoice-detail-item,
+.invoice-payment-entry,
+.quotes-detail-item {
+  animation: finance-row-enter 420ms ease both;
+}
+
+.invoice-detail-item:nth-child(2),
+.quotes-detail-item:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.invoice-detail-item:nth-child(3),
+.quotes-detail-item:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.invoice-detail-item:nth-child(4),
+.quotes-detail-item:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+/* Dynamic line items */
+.invoices-line-item,
+.quotes-line-item {
+  animation: settings-section-enter 350ms ease both;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.invoices-line-item:hover,
+.quotes-line-item:hover {
+  transform: translateX(3px);
+}
+
+/* Payments */
+.ops-panel,
+.ops-payment-note {
+  animation: settings-section-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.ops-payment-note {
+  animation-delay: 100ms;
+}
+
+.ops-integration-icon {
+  transition: transform 250ms ease;
+}
+
+.ops-payment-note:hover .ops-integration-icon {
+  transform: translate(3px, -3px);
+}
+
+/* Settings page navigation */
+.settings-navigation,
+.settings-panel {
+  animation: settings-section-enter 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.settings-panel {
+  animation-delay: 100ms;
+}
+
+.settings-tab {
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease,
+    color 220ms ease;
+}
+
+.settings-tab:hover {
+  transform: translateX(4px);
+}
+
+.settings-tab-indicator {
+  animation: settings-indicator-enter 250ms ease both;
+  transform-origin: center;
+}
+
+.settings-tab-number {
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
+}
+
+.settings-tab:hover .settings-tab-number {
+  transform: scale(1.1);
+}
+
+/* Settings cards and sections */
+.settings-profile-card,
+.settings-information-card,
+.settings-security-card {
+  animation: settings-section-enter 550ms ease both;
+}
+
+.settings-form-section {
+  animation: settings-section-enter 500ms ease both;
+}
+
+.settings-form-section:nth-of-type(2) {
+  animation-delay: 70ms;
+}
+.settings-form-section:nth-of-type(3) {
+  animation-delay: 140ms;
+}
+
+/* Settings fields */
+.settings-field {
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease;
+}
+
+.settings-field:focus-within {
+  transform: translateY(-2px);
+}
+
+.settings-toggle-row {
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.settings-toggle-row:hover {
+  transform: translateX(3px);
+}
+
+.settings-switch {
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.settings-switch::before {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Save and reset feedback */
+.settings-saved-message {
+  animation: toast-in 300ms ease both;
+}
+
+.settings-reset-overlay {
+  animation: dashboard-overlay-enter 200ms ease both;
+}
+
+.settings-reset-dialog {
+  animation: portal-modal-content-enter 300ms cubic-bezier(0.2, 0.8, 0.2, 1)
+    both;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .invoices-page,
+  .quotes-page,
+  .ops-page,
+  .workspace-settings-page,
+  .invoices-stat,
+  .quotes-stat,
+  .ops-stats > article,
+  .invoices-table tbody tr,
+  .quotes-table tbody tr,
+  .ops-table tbody tr,
+  .invoices-overlay,
+  .quotes-overlay,
+  .ops-overlay,
+  .invoices-modal,
+  .quotes-modal,
+  .ops-modal,
+  .invoices-detail-panel,
+  .quotes-detail-panel,
+  .invoice-detail-item,
+  .invoice-payment-entry,
+  .quotes-detail-item,
+  .invoices-line-item,
+  .quotes-line-item,
+  .ops-panel,
+  .ops-payment-note,
+  .settings-navigation,
+  .settings-panel,
+  .settings-tab-indicator,
+  .settings-profile-card,
+  .settings-information-card,
+  .settings-security-card,
+  .settings-form-section,
+  .settings-saved-message,
+  .settings-reset-overlay,
+  .settings-reset-dialog {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Prevent settings tab content from flashing on tab changes */
+.settings-panel {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* Stop settings content from flashing when switching tabs */
+.settings-panel,
+.settings-panel .settings-profile-card,
+.settings-panel .settings-information-card,
+.settings-panel .settings-security-card,
+.settings-panel .settings-form-section {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Prevent Settings tab-switch entrance flashes */
+.settings-panel *,
+.settings-tab-indicator {
+  animation: none !important;
+}
+
+.settings-tab-indicator {
+  opacity: 1 !important;
+  transform: none !important;
+}

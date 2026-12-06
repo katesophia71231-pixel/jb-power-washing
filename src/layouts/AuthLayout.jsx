@@ -1,4 +1,5 @@
 import { Link, Outlet } from "react-router-dom";
+import PageTransition from "../components/common/PageTransition.jsx";
 
 export default function AuthLayout() {
   return (
@@ -51,7 +52,9 @@ export default function AuthLayout() {
           </Link>
         </div>
         <div className="auth-content">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </div>
         <footer className="auth-main-footer">
           <span>© {new Date().getFullYear()} JB's Power Washing, LLC</span>

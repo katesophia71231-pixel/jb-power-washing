@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useTheme } from "../app/providers/ThemeProvider.jsx";
+import PageTransition from "../components/common/PageTransition.jsx";
 
 const navigation = [
   { label: "Services", to: "/services" },
@@ -140,7 +141,9 @@ export default function PublicLayout() {
       </header>
 
       <main className="public-main">
-        <Outlet />
+        <PageTransition className="public-route-transition">
+          <Outlet />
+        </PageTransition>
       </main>
     </div>
   );

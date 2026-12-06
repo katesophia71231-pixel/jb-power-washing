@@ -1,17 +1,53 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../app/providers/AuthProvider.jsx";
+import { getDefaultRoute } from "../../features/authentication/components/ProtectedRoute.jsx";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [submitted, setSubmitted] = useState(false);
-  const location = useLocation();
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
 
-  function handleSubmit(event) {
+  const { login } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    setSubmitted(true);
+    setMessage("");
+    setSubmitting(true);
+
+    try {
+      const user = await login({
+        email: email.trim(),
+        password,
+      });
+
+      const requestedDestination = location.state?.from;
+
+      {
+        location.state?.registrationSuccess && (
+          <div className="auth-notice" role="status">
+            Your account has been created successfully. You can now sign in.
+          </div>
+        );
+      }
+
+      const destination =
+        requestedDestination?.pathname &&
+        requestedDestination.pathname.startsWith("/") &&
+        !["/login", "/register"].includes(requestedDestination.pathname)
+          ? requestedDestination
+          : getDefaultRoute(user);
+
+      navigate(destination, { replace: true });
+    } catch (error) {
+      setMessage(error.message || "Unable to sign in. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -24,8 +60,7 @@ export default function Login() {
 
       {location.state?.from && (
         <div className="auth-notice">
-          Sign in will be required to access that page once authentication is
-          connected.
+          Please sign in to continue to your requested page.
         </div>
       )}
 
@@ -33,6 +68,7 @@ export default function Login() {
         <label className="auth-label" htmlFor="login-email">
           Email address
         </label>
+
         <input
           id="login-email"
           className="auth-input"
@@ -42,14 +78,17 @@ export default function Login() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
+          disabled={submitting}
         />
 
         <div className="auth-label-row">
           <label className="auth-label" htmlFor="login-password">
             Password
           </label>
+
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
+
         <div className="auth-password-wrap">
           <input
             id="login-password"
@@ -60,33 +99,28 @@ export default function Login() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
+            disabled={submitting}
           />
+
           <button
             className="auth-password-toggle"
             type="button"
             onClick={() => setShowPassword((value) => !value)}
+            disabled={submitting}
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? "Hide" : "Show"}
           </button>
         </div>
 
-        <label className="auth-checkbox">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(event) => setRemember(event.target.checked)}
-          />
-          <span>Remember me on this device</span>
-        </label>
-
-        <button className="auth-submit" type="submit">
-          Sign in <span aria-hidden="true">→</span>
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? "Signing in..." : "Sign in"}
+          {!submitting && <span aria-hidden="true"> →</span>}
         </button>
 
-        {submitted && (
-          <div className="auth-notice" role="status">
-            The sign-in interface is ready, but account authentication is not
-            connected yet. No sign-in has taken place.
+        {message && (
+          <div className="auth-notice" role="alert">
+            {message}
           </div>
         )}
       </form>

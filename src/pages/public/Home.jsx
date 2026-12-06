@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const services = [
   {
@@ -53,12 +53,36 @@ const gallery = [
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  useEffect(() => {
+    const elements = document.querySelectorAll(
+      "[data-reveal], [data-reveal-stagger]",
+    );
 
-  function handleQuote(event) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      elements.forEach((element) => element.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -45px 0px",
+      },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -95,9 +119,7 @@ export default function App() {
           <a href="#contact" onClick={closeMenu}>
             Contact
           </a>
-          <a className="nav-cta" href="#quote" onClick={closeMenu}>
-            Request a quote <span>↗</span>
-          </a>
+          <a className="nav-cta" href="/login" onClick={closeMenu}>Customer Sign In <span>↗</span></a>
         </nav>
       </header>
 
@@ -106,7 +128,7 @@ export default function App() {
           <div className="hero-image" />
           <div className="hero-overlay" />
 
-          <div className="hero-content">
+          <div className="hero-content" data-hero-reveal>
             <div className="eyebrow hero-eyebrow">
               <span /> PROFESSIONAL POWER WASHING
             </div>
@@ -123,9 +145,7 @@ export default function App() {
             </p>
 
             <div className="hero-actions">
-              <a href="#quote" className="button button-primary">
-                Get a free quote <span>↗</span>
-              </a>
+              <a href="#contact" className="button button-primary">Contact us <span>↗</span></a>
               <a href="#services" className="button button-outline">
                 Explore services
               </a>
@@ -137,13 +157,13 @@ export default function App() {
             </div>
           </div>
 
-          <div className="hero-bottom">
+          <div className="hero-bottom" data-hero-reveal>
             <span>QUALITY WORK. CLEAN RESULTS.</span>
             <span>01 — 03</span>
           </div>
         </section>
 
-        <section className="intro section">
+        <section className="intro section" data-reveal>
           <div className="intro-label">
             <span className="eyebrow">THE JB DIFFERENCE</span>
             <span className="intro-line" />
@@ -166,7 +186,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="services-section section" id="services">
+        <section className="services-section section" id="services" data-reveal>
           <div className="section-heading">
             <div>
               <span className="eyebrow">WHAT WE DO</span>
@@ -181,9 +201,13 @@ export default function App() {
             </p>
           </div>
 
-          <div className="service-grid">
+          <div className="service-grid" data-reveal-stagger>
             {services.map((service) => (
-              <article className="service-card" key={service.number}>
+              <article
+                className="service-card"
+                key={service.number}
+                data-reveal
+              >
                 <div className="service-image">
                   <img src={service.image} alt={service.name} loading="lazy" />
                   <span className="service-number">{service.number}</span>
@@ -194,7 +218,7 @@ export default function App() {
                     <p>{service.description}</p>
                   </div>
                   <a
-                    href="#quote"
+                    href="#contact"
                     aria-label={`Request a quote for ${service.name}`}
                   >
                     ↗
@@ -204,7 +228,7 @@ export default function App() {
             ))}
           </div>
 
-          <div className="services-footer">
+          <div className="services-footer" data-reveal>
             <span>Looking for something else?</span>
             <a href="#contact" className="text-link">
               Talk to our team ↗
@@ -212,8 +236,8 @@ export default function App() {
           </div>
         </section>
 
-        <section className="about-section" id="about">
-          <div className="about-image">
+        <section className="about-section" id="about" data-reveal>
+          <div className="about-image" data-reveal="left">
             <img
               src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85"
               alt="Beautifully maintained residential property"
@@ -222,7 +246,7 @@ export default function App() {
             <div className="image-caption">A CLEANER PROPERTY STARTS HERE.</div>
           </div>
 
-          <div className="about-content">
+          <div className="about-content" data-reveal="right">
             <span className="eyebrow">WHY JB'S POWER WASHING</span>
             <h2>More than just a wash.</h2>
             <p>
@@ -232,7 +256,7 @@ export default function App() {
 
             <div className="benefit-list">
               {benefits.map(([number, title, description]) => (
-                <div className="benefit" key={number}>
+                <div className="benefit" key={number} data-reveal>
                   <span>{number}</span>
                   <div>
                     <h3>{title}</h3>
@@ -242,13 +266,13 @@ export default function App() {
               ))}
             </div>
 
-            <a href="#quote" className="button button-dark">
+            <a href="#contact" className="button button-dark">
               Let's get started <span>↗</span>
             </a>
           </div>
         </section>
 
-        <section className="gallery-section section" id="gallery">
+        <section className="gallery-section section" id="gallery" data-reveal>
           <div className="section-heading">
             <div>
               <span className="eyebrow">A CLOSER LOOK</span>
@@ -264,7 +288,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="gallery-grid">
+          <div className="gallery-grid" data-reveal-stagger>
             {gallery.map((image, index) => (
               <div
                 className={`gallery-image gallery-image-${index + 1}`}
@@ -283,105 +307,9 @@ export default function App() {
             added here.
           </p>
         </section>
-
-        <section className="quote-section" id="quote">
-          <div className="quote-copy">
-            <span className="eyebrow">LET'S GET STARTED</span>
-            <h2>
-              Ready for a<br />
-              fresh perspective?
-            </h2>
-            <p>
-              Tell us a little about your project. We'll have a starting point
-              for discussing your cleaning needs.
-            </p>
-            <div className="quote-decoration">
-              JB<span>.</span>
-            </div>
-          </div>
-
-          <form className="quote-form" onSubmit={handleQuote}>
-            {submitted ? (
-              <div className="success-message">
-                <span>✓</span>
-                <h3>Thanks for reaching out!</h3>
-                <p>
-                  This is currently a frontend demonstration. Quote submission
-                  will be connected to the business backend during the
-                  integration phase.
-                </p>
-                <button
-                  type="button"
-                  className="text-link"
-                  onClick={() => setSubmitted(false)}
-                >
-                  Submit another request ↗
-                </button>
-              </div>
-            ) : (
-              <>
-                <span className="eyebrow">REQUEST A QUOTE</span>
-                <h3>Tell us about your project.</h3>
-
-                <label>
-                  Your name
-                  <input name="name" placeholder="Full name" required />
-                </label>
-
-                <div className="form-row">
-                  <label>
-                    Email address
-                    <input
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Phone number
-                    <input name="phone" type="tel" placeholder="Your number" />
-                  </label>
-                </div>
-
-                <label>
-                  Service you're interested in
-                  <select name="service" required defaultValue="">
-                    <option value="" disabled>
-                      Select a service
-                    </option>
-                    <option>House Washing</option>
-                    <option>Driveway Cleaning</option>
-                    <option>Roof Cleaning</option>
-                    <option>Other / Not sure</option>
-                  </select>
-                </label>
-
-                <label>
-                  Tell us about the job
-                  <textarea
-                    name="details"
-                    rows="3"
-                    placeholder="Describe the property and what you'd like cleaned..."
-                  />
-                </label>
-
-                <button
-                  className="button button-primary submit-button"
-                  type="submit"
-                >
-                  Send quote request <span>↗</span>
-                </button>
-                <p className="form-note">
-                  No commitment. Just a starting point for your project.
-                </p>
-              </>
-            )}
-          </form>
-        </section>
       </main>
 
-      <footer className="site-footer" id="contact">
+      <footer className="site-footer" id="contact" data-reveal>
         <div className="footer-main">
           <div className="footer-brand">
             <a href="#" className="brand">
@@ -403,7 +331,7 @@ export default function App() {
 
           <div className="footer-column">
             <h4>Get started</h4>
-            <a href="#quote">Request a quote</a>
+            <a href="/login">Customer sign in</a>
             <a href="#contact">Contact us</a>
           </div>
 

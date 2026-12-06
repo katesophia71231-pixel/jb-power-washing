@@ -1343,3 +1343,66 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Smooth public website page transitions without opacity flashing */
+@keyframes public-route-enter {
+  from {
+    transform: translate3d(10px, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.public-route-transition {
+  animation: public-route-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  filter: none;
+  will-change: transform;
+}
+
+/* Keep homepage hero content visible during initial loading */
+.public-route-transition [data-hero-reveal] {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-route-transition {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Keep the exposed page background consistent with dark mode */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background-color: var(--bg, #0b1220);
+}
+
+html[data-theme="dark"] .public-shell,
+html[data-theme="dark"] .public-main,
+html[data-theme="dark"] .public-route-transition {
+  background-color: var(--bg, #0b1220);
+}
+
+/* Smooth scrolling across the public website */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Keep anchor targets clear of the sticky navigation */
+.public-shell section[id],
+.public-shell [id] {
+  scroll-margin-top: 100px;
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

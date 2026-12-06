@@ -1,135 +1,345 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
-const quotes = [
-  {
-    id: "QT-2026-001",
-    service: "House exterior wash",
-    date: "Dec 12, 2026",
-    amount: 280,
-    status: "Awaiting response",
-  },
-  {
-    id: "QT-2026-002",
-    service: "Driveway cleaning",
-    date: "Dec 08, 2026",
-    amount: 160,
-    status: "Approved",
-  },
-  {
-    id: "QT-2026-003",
-    service: "Patio pressure washing",
-    date: "Nov 24, 2026",
-    amount: 125,
-    status: "Expired",
-  },
-];
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:4000"
+).replace(/\/+$/, "");
 
-const bookings = [
-  {
-    id: "BK-2026-001",
-    service: "House exterior wash",
-    date: "Dec 12, 2026",
-    time: "9:00 AM - 11:00 AM",
-    address: "125 Oak Street, Springfield",
-    status: "Confirmed",
-    amount: 280,
-  },
-  {
-    id: "BK-2026-002",
-    service: "Driveway cleaning",
-    date: "Dec 18, 2026",
-    time: "1:00 PM - 2:30 PM",
-    address: "125 Oak Street, Springfield",
-    status: "Pending",
-    amount: 160,
-  },
-  {
-    id: "BK-2026-003",
-    service: "Patio pressure washing",
-    date: "Nov 15, 2026",
-    time: "10:00 AM - 11:00 AM",
-    address: "125 Oak Street, Springfield",
-    status: "Completed",
-    amount: 125,
-  },
-];
+async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/customer-portal${endpoint}`,
+    {
+      credentials: "include",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    },
+  );
 
-const invoices = [
-  {
-    id: "INV-2026-001",
-    service: "House exterior wash",
-    date: "Dec 12, 2026",
-    due: "Dec 19, 2026",
-    amount: 280,
-    paid: 0,
-    status: "Unpaid",
-  },
-  {
-    id: "INV-2026-002",
-    service: "Driveway cleaning",
-    date: "Dec 01, 2026",
-    due: "Dec 08, 2026",
-    amount: 160,
-    paid: 100,
-    status: "Partially paid",
-  },
-  {
-    id: "INV-2026-003",
-    service: "Patio pressure washing",
-    date: "Nov 15, 2026",
-    due: "Nov 22, 2026",
-    amount: 125,
-    paid: 125,
-    status: "Paid",
-  },
-];
+  let result;
 
-const money = (amount) =>
-  new Intl.NumberFormat("en-US", {
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Unable to complete your request.");
+  }
+
+  return result.data ?? result;
+}
+
+function unwrap(data, key) {
+  return data?.[key] ?? data;
+}
+
+function useResource(endpoint, key) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await apiRequest(endpoint);
+        if (active) setData(unwrap(result, key));
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    load();
+
+    return () => {
+      active = false;
+    };
+  }, [endpoint, key]);
+
+  return { data, loading, error };
+}
+
+function money(value) {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(amount);
+  }).format(Number(value ?? 0));
+}
 
-function PageHeading({ eyebrow, title, description, action }) {
+function formatDate(value) {
+  if (!value) return "Not scheduled";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatTime(value) {
+  if (!value) return "Time not specified";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function humanize(value) {
+  if (!value) return "Unknown";
+
+  return String(value)
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function getName(person) {
+  return (
+    person?.fullName ||
+    [
+      person?.firstName || person?.first_name,
+      person?.lastName || person?.last_name,
+    ]
+      .filter(Boolean)
+      .join(" ") ||
+    "Customer"
+  );
+}
+
+function getServices(services) {
+  if (!Array.isArray(services) || services.length === 0) {
+    return "Service details unavailable";
+  }
+
+  return (
+    services
+      .map(
+        (service) => service.description || service.serviceName || service.name,
+      )
+      .filter(Boolean)
+      .join(", ") || "Service details unavailable"
+  );
+}
+
+function getAddress(item) {
+  return (
+    [
+      item?.service_address || item?.addressLine1,
+      item?.address_line2 || item?.addressLine2,
+      item?.city,
+      item?.state,
+      item?.postal_code || item?.postalCode,
+    ]
+      .filter(Boolean)
+      .join(", ") || "No service address provided"
+  );
+}
+
+function PageHeading({ eyebrow, title, description, children }) {
   return (
     <div className="portal-page-heading">
       <div>
-        <span className="portal-eyebrow">{eyebrow}</span>
+        {eyebrow && <span className="portal-section-kicker">{eyebrow}</span>}
         <h1>{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
-      {action}
+      {children}
     </div>
   );
 }
 
 function Status({ value }) {
-  const type = value.toLowerCase().replaceAll(" ", "-");
+  const type = String(value || "unknown")
+    .toLowerCase()
+    .replaceAll("_", "-")
+    .replaceAll(" ", "-");
+
   return (
-    <span className={`portal-status portal-status--${type}`}>{value}</span>
+    <span className={`portal-status portal-status--${type}`}>
+      {humanize(value)}
+    </span>
   );
 }
 
-function EmptyState({ title, description }) {
+function EmptyState({ title, description, action }) {
   return (
     <div className="portal-empty-state">
       <span className="portal-empty-icon">◇</span>
       <strong>{title}</strong>
       <p>{description}</p>
+      {action}
+    </div>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div className="portal-panel">
+      <p>Loading your information...</p>
+    </div>
+  );
+}
+
+function ErrorState({ message, retry }) {
+  return (
+    <div className="portal-panel">
+      <p role="alert">{message}</p>
+      {retry && (
+        <button className="portal-secondary-button" onClick={retry}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CollectionPage({
+  eyebrow,
+  title,
+  description,
+  endpoint,
+  collectionKey,
+  renderItems,
+  emptyTitle,
+  emptyDescription,
+}) {
+  const { data, loading, error } = useResource(endpoint, collectionKey);
+  const items = Array.isArray(data) ? data : [];
+
+  return (
+    <div className="portal-page">
+      <PageHeading eyebrow={eyebrow} title={title} description={description} />
+
+      {loading && <LoadingState />}
+      {!loading && error && <ErrorState message={error} />}
+
+      {!loading && !error && items.length === 0 && (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      )}
+
+      {!loading && !error && items.length > 0 && renderItems(items)}
     </div>
   );
 }
 
 function OverviewPage() {
-  const nextBooking = bookings[0];
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOverview() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/customer-portal/overview`,
+          { credentials: "include" },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load your overview.");
+        }
+
+        if (active) setData(result.data);
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadOverview();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const customer = data?.customer;
+  const summary = data?.summary;
+  const nextBooking = data?.nextBooking;
+  const activity = data?.recentActivity || [];
+
+  const dateFormat = (value, options = {}) =>
+    value
+      ? new Intl.DateTimeFormat("en-US", options).format(new Date(value))
+      : "Not scheduled";
+
+  const serviceName = (booking) =>
+    booking?.services
+      ?.map((service) => service.description)
+      .filter(Boolean)
+      .join(", ") || "Scheduled service";
+
+  if (loading) {
+    return (
+      <div className="portal-page">
+        <PageHeading
+          eyebrow="CUSTOMER DASHBOARD"
+          title="Your overview"
+          description="Loading your account information..."
+        />
+        <div className="portal-stat-grid">
+          {[1, 2, 3, 4].map((item) => (
+            <div className="portal-stat-card" key={item}>
+              <span className="portal-stat-label">Loading</span>
+              <strong>—</strong>
+              <span className="portal-stat-foot">Please wait</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="portal-page">
+        <PageHeading
+          eyebrow="CUSTOMER DASHBOARD"
+          title="Unable to load your overview"
+          description={error}
+        />
+        <button
+          className="portal-secondary-button"
+          type="button"
+          onClick={() => window.location.reload()}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="portal-page">
       <PageHeading
         eyebrow="CUSTOMER DASHBOARD"
-        title="Welcome back, Michael"
+        title={`Welcome back, ${customer?.firstName || "Customer"}`}
         description="Here's what's happening with your services."
         action={
           <Link className="portal-primary-button" to="/contact">
@@ -138,40 +348,32 @@ function OverviewPage() {
         }
       />
 
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Preview account</strong>
-          <p>
-            These are example records to demonstrate the customer experience.
-            Your live account data will appear after backend integration.
-          </p>
-        </div>
-      </div>
-
       <div className="portal-stat-grid">
         <article className="portal-stat-card">
           <span className="portal-stat-icon portal-stat-icon--blue">▦</span>
           <span className="portal-stat-label">Total bookings</span>
-          <strong>3</strong>
+          <strong>{summary?.total_bookings ?? 0}</strong>
           <span className="portal-stat-foot">Across your account</span>
         </article>
+
         <article className="portal-stat-card">
           <span className="portal-stat-icon portal-stat-icon--purple">▤</span>
           <span className="portal-stat-label">Open quotes</span>
-          <strong>1</strong>
+          <strong>{summary?.open_quotes ?? 0}</strong>
           <span className="portal-stat-foot">Awaiting your response</span>
         </article>
+
         <article className="portal-stat-card">
           <span className="portal-stat-icon portal-stat-icon--amber">$</span>
           <span className="portal-stat-label">Outstanding balance</span>
-          <strong>{money(340)}</strong>
+          <strong>{money(summary?.outstanding_balance)}</strong>
           <span className="portal-stat-foot">Across unpaid invoices</span>
         </article>
+
         <article className="portal-stat-card">
           <span className="portal-stat-icon portal-stat-icon--green">✓</span>
           <span className="portal-stat-label">Completed services</span>
-          <strong>1</strong>
+          <strong>{summary?.completed_services ?? 0}</strong>
           <span className="portal-stat-foot">Successfully completed</span>
         </article>
       </div>
@@ -183,28 +385,64 @@ function OverviewPage() {
               <span className="portal-section-kicker">UP NEXT</span>
               <h2>Your next appointment</h2>
             </div>
-            <Status value={nextBooking.status} />
+            {nextBooking && <Status value={nextBooking.status} />}
           </div>
-          <div className="portal-appointment-date">
-            <span className="portal-calendar-month">DEC</span>
-            <strong>12</strong>
-            <span>2026</span>
-          </div>
-          <div className="portal-appointment-info">
-            <h3>{nextBooking.service}</h3>
-            <p>
-              <span>◷</span> {nextBooking.time}
-            </p>
-            <p>
-              <span>⌖</span> {nextBooking.address}
-            </p>
-          </div>
-          <div className="portal-panel-footer">
-            <span>Booking {nextBooking.id}</span>
-            <Link to={`/portal/bookings/${nextBooking.id}`}>
-              View details <span>→</span>
-            </Link>
-          </div>
+
+          {nextBooking ? (
+            <>
+              <div className="portal-appointment-date">
+                <span className="portal-calendar-month">
+                  {dateFormat(nextBooking.scheduled_start, {
+                    month: "short",
+                  }).toUpperCase()}
+                </span>
+                <strong>
+                  {dateFormat(nextBooking.scheduled_start, { day: "2-digit" })}
+                </strong>
+                <span>
+                  {dateFormat(nextBooking.scheduled_start, { year: "numeric" })}
+                </span>
+              </div>
+
+              <div className="portal-appointment-info">
+                <h3>{serviceName(nextBooking)}</h3>
+                <p>
+                  <span>◷</span>{" "}
+                  {dateFormat(nextBooking.scheduled_start, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <p>
+                  <span>⌖</span>{" "}
+                  {[
+                    nextBooking.service_address,
+                    nextBooking.city,
+                    nextBooking.state,
+                  ]
+                    .filter(Boolean)
+                    .join(", ") || "Address not provided"}
+                </p>
+              </div>
+
+              <div className="portal-panel-footer">
+                <span>Booking {nextBooking.booking_number}</span>
+                <Link to={`/portal/bookings/${nextBooking.id}`}>
+                  View details <span>→</span>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              title="No upcoming appointments"
+              description="Your next scheduled service will appear here."
+              action={
+                <Link className="portal-secondary-button" to="/contact">
+                  Request a service
+                </Link>
+              }
+            />
+          )}
         </section>
 
         <section className="portal-panel">
@@ -214,15 +452,17 @@ function OverviewPage() {
               <h2>Quick actions</h2>
             </div>
           </div>
+
           <div className="portal-quick-links">
             <Link to="/portal/quotes">
               <span className="portal-quick-icon">▤</span>
               <span>
-                <strong>Review a quote</strong>
+                <strong>Review quotes</strong>
                 <small>Check estimates and approvals</small>
               </span>
               <b>→</b>
             </Link>
+
             <Link to="/portal/bookings">
               <span className="portal-quick-icon">▦</span>
               <span>
@@ -231,6 +471,7 @@ function OverviewPage() {
               </span>
               <b>→</b>
             </Link>
+
             <Link to="/portal/invoices">
               <span className="portal-quick-icon">▧</span>
               <span>
@@ -239,11 +480,12 @@ function OverviewPage() {
               </span>
               <b>→</b>
             </Link>
+
             <Link to="/portal/settings">
               <span className="portal-quick-icon">⚙</span>
               <span>
                 <strong>Account settings</strong>
-                <small>Manage your profile preferences</small>
+                <small>Manage your profile</small>
               </span>
               <b>→</b>
             </Link>
@@ -261,42 +503,78 @@ function OverviewPage() {
             View history →
           </Link>
         </div>
-        <div className="portal-activity-list">
-          <div className="portal-activity-item">
-            <span className="portal-activity-dot portal-dot--green" />
-            <div>
-              <strong>Service completed</strong>
-              <p>Patio pressure washing was marked as completed.</p>
-            </div>
-            <time>Nov 15</time>
+
+        {activity.length ? (
+          <div className="portal-activity-list">
+            {activity.map((item, index) => (
+              <div
+                className="portal-activity-item"
+                key={`${item.type}-${item.id}`}
+              >
+                <span
+                  className={`portal-activity-dot ${
+                    item.type === "booking"
+                      ? "portal-dot--blue"
+                      : item.type === "invoice"
+                        ? "portal-dot--amber"
+                        : "portal-dot--green"
+                  }`}
+                />
+                <div>
+                  <strong>{item.title || item.type}</strong>
+                  <p>{item.description || item.status || "Account update"}</p>
+                </div>
+                <time>
+                  {dateFormat(item.created_at, {
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </time>
+              </div>
+            ))}
           </div>
-          <div className="portal-activity-item">
-            <span className="portal-activity-dot portal-dot--blue" />
-            <div>
-              <strong>New booking created</strong>
-              <p>Your driveway cleaning appointment was added.</p>
-            </div>
-            <time>Dec 01</time>
-          </div>
-          <div className="portal-activity-item">
-            <span className="portal-activity-dot portal-dot--amber" />
-            <div>
-              <strong>Quote awaiting response</strong>
-              <p>Your house exterior wash estimate is ready.</p>
-            </div>
-            <time>Dec 02</time>
-          </div>
-        </div>
+        ) : (
+          <EmptyState
+            title="No recent activity"
+            description="Updates about your quotes, bookings and invoices will appear here."
+          />
+        )}
       </section>
     </div>
   );
 }
 
 function QuotesPage() {
+  const { data, loading, error } = useResource("/quotes", "quotes");
   const [filter, setFilter] = useState("All");
-  const filters = ["All", "Awaiting response", "Approved", "Expired"];
+
+  const quotes = Array.isArray(data) ? data : [];
+
+  const filters = [
+    "All",
+    "Draft",
+    "Awaiting response",
+    "Approved",
+    "Rejected",
+    "Expired",
+    "Converted",
+  ];
+
+  function getQuoteStatus(status) {
+    const statuses = {
+      draft: "Draft",
+      sent: "Awaiting response",
+      accepted: "Approved",
+      rejected: "Rejected",
+      expired: "Expired",
+      converted: "Converted",
+    };
+
+    return statuses[String(status || "").toLowerCase()] || humanize(status);
+  }
+
   const visible = quotes.filter(
-    (quote) => filter === "All" || quote.status === filter,
+    (quote) => filter === "All" || getQuoteStatus(quote.status) === filter,
   );
 
   return (
@@ -306,191 +584,320 @@ function QuotesPage() {
         title="My quotes"
         description="Review your service estimates and their current status."
       />
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Sample quote records</strong>
-          <p>
-            These example quotes demonstrate how estimates will appear in your
-            account.
-          </p>
-        </div>
-      </div>
-      <section className="portal-panel portal-table-panel">
-        <div className="portal-panel-heading portal-table-heading">
-          <div>
-            <span className="portal-section-kicker">ESTIMATES</span>
-            <h2>
-              Your quotes <span className="portal-count">{quotes.length}</span>
-            </h2>
+
+      {loading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={error} />
+      ) : (
+        <section className="portal-panel portal-table-panel">
+          <div className="portal-panel-heading portal-table-heading">
+            <div>
+              <span className="portal-section-kicker">ESTIMATES</span>
+              <h2>
+                Your quotes{" "}
+                <span className="portal-count">{quotes.length}</span>
+              </h2>
+            </div>
+
+            <div className="portal-filter-row">
+              {filters.map((item) => (
+                <button
+                  key={item}
+                  className={
+                    filter === item
+                      ? "portal-filter portal-filter--active"
+                      : "portal-filter"
+                  }
+                  onClick={() => setFilter(item)}
+                  type="button"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="portal-filter-row">
-            {filters.map((item) => (
-              <button
-                key={item}
-                className={
-                  filter === item
-                    ? "portal-filter portal-filter--active"
-                    : "portal-filter"
-                }
-                onClick={() => setFilter(item)}
-                type="button"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-        {visible.length ? (
-          <div className="portal-table-wrap">
-            <table className="portal-table">
-              <thead>
-                <tr>
-                  <th>QUOTE</th>
-                  <th>SERVICE</th>
-                  <th>DATE</th>
-                  <th>AMOUNT</th>
-                  <th>STATUS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((quote) => (
-                  <tr key={quote.id}>
-                    <td>
-                      <strong>{quote.id}</strong>
-                    </td>
-                    <td>{quote.service}</td>
-                    <td>{quote.date}</td>
-                    <td className="portal-table-amount">
-                      {money(quote.amount)}
-                    </td>
-                    <td>
-                      <Status value={quote.status} />
-                    </td>
+
+          {visible.length ? (
+            <div className="portal-table-wrap">
+              <table className="portal-table">
+                <thead>
+                  <tr>
+                    <th>QUOTE</th>
+                    <th>SERVICE</th>
+                    <th>CREATED</th>
+                    <th>VALID UNTIL</th>
+                    <th>AMOUNT</th>
+                    <th>STATUS</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <EmptyState
-            title="No quotes found"
-            description="There are no quotes in this category."
-          />
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {visible.map((quote) => (
+                    <tr key={quote.id}>
+                      <td>
+                        <strong>{quote.quote_number || quote.id}</strong>
+                      </td>
+                      <td>{getServices(quote.items)}</td>
+                      <td>{formatDate(quote.created_at)}</td>
+                      <td>{formatDate(quote.valid_until)}</td>
+                      <td className="portal-table-amount">
+                        {money(quote.total)}
+                      </td>
+                      <td>
+                        <Status value={getQuoteStatus(quote.status)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyState
+              title={quotes.length ? "No quotes found" : "No quotes yet"}
+              description={
+                quotes.length
+                  ? "There are no quotes in this category."
+                  : "When a quote is prepared for you, it will appear here."
+              }
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }
 
 function BookingsPage() {
+  const { data, loading, error } = useResource("/bookings", "bookings");
   const [filter, setFilter] = useState("All");
-  const filters = ["All", "Confirmed", "Pending", "Completed"];
-  const visible = bookings.filter(
-    (booking) => filter === "All" || booking.status === filter,
+
+  const bookings = Array.isArray(data) ? data : [];
+
+  const filters = [
+    "All",
+    "Confirmed",
+    "Pending",
+    "In progress",
+    "Completed",
+    "Cancelled",
+  ];
+
+  const visibleBookings = bookings.filter(
+    (booking) =>
+      filter === "All" ||
+      humanize(booking.status).toLowerCase() === filter.toLowerCase(),
   );
 
   return (
     <div className="portal-page">
       <PageHeading
-        eyebrow="YOUR ACCOUNT"
+        eyebrow="YOUR APPOINTMENTS"
         title="My bookings"
-        description="Keep track of upcoming appointments and previous services."
+        description="View and manage your scheduled power washing services."
         action={
           <Link className="portal-primary-button" to="/contact">
             Request a service <span>↗</span>
           </Link>
         }
       />
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Sample booking records</strong>
-          <p>Appointment information shown here is demonstration data.</p>
-        </div>
-      </div>
-      <section className="portal-panel portal-table-panel">
-        <div className="portal-panel-heading portal-table-heading">
-          <div>
-            <span className="portal-section-kicker">APPOINTMENTS</span>
-            <h2>
-              All bookings{" "}
-              <span className="portal-count">{visible.length}</span>
-            </h2>
+
+      {loading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={error} />
+      ) : (
+        <section className="portal-panel portal-table-panel">
+          <div className="portal-panel-heading portal-table-heading">
+            <div>
+              <span className="portal-section-kicker">APPOINTMENTS</span>
+              <h2>
+                Your bookings{" "}
+                <span className="portal-count">{bookings.length}</span>
+              </h2>
+            </div>
+
+            <div className="portal-filter-row">
+              {filters.map((item) => (
+                <button
+                  key={item}
+                  className={
+                    filter === item
+                      ? "portal-filter portal-filter--active"
+                      : "portal-filter"
+                  }
+                  onClick={() => setFilter(item)}
+                  type="button"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="portal-filter-row">
-            {filters.map((item) => (
-              <button
-                key={item}
-                className={
-                  filter === item
-                    ? "portal-filter portal-filter--active"
-                    : "portal-filter"
-                }
-                onClick={() => setFilter(item)}
-                type="button"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="portal-booking-list">
-          {visible.map((booking) => (
-            <article className="portal-booking-card" key={booking.id}>
-              <div className="portal-booking-date">
-                <span>{booking.date.split(" ")[0].slice(0, 3)}</span>
-                <strong>{booking.date.split(" ")[1].replace(",", "")}</strong>
-                <small>{booking.date.split(" ")[2]}</small>
-              </div>
-              <div className="portal-booking-main">
-                <span className="portal-section-kicker">{booking.id}</span>
-                <h3>{booking.service}</h3>
-                <p>
-                  {booking.time} <span>·</span> {booking.address}
-                </p>
-              </div>
-              <div className="portal-booking-side">
-                <Status value={booking.status} />
-                <strong>{money(booking.amount)}</strong>
-                <Link to={`/portal/bookings/${booking.id}`}>Details →</Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+
+          {visibleBookings.length ? (
+            <div className="portal-table-wrap">
+              <table className="portal-table">
+                <thead>
+                  <tr>
+                    <th>BOOKING</th>
+                    <th>SERVICE</th>
+                    <th>SCHEDULED</th>
+                    <th>LOCATION</th>
+                    <th>STATUS</th>
+                    <th></th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {visibleBookings.map((booking) => {
+                    const scheduledDate = booking.scheduled_start
+                      ? new Date(booking.scheduled_start)
+                      : null;
+
+                    const validDate =
+                      scheduledDate && !Number.isNaN(scheduledDate.getTime());
+
+                    const address = [
+                      booking.service_address,
+                      booking.city,
+                      booking.state,
+                      booking.postal_code,
+                    ]
+                      .filter(Boolean)
+                      .join(", ");
+
+                    const services = Array.isArray(booking.services)
+                      ? booking.services
+                          .map(
+                            (service) =>
+                              service.description ||
+                              service.serviceName ||
+                              service.name,
+                          )
+                          .filter(Boolean)
+                          .join(", ")
+                      : "";
+
+                    return (
+                      <tr key={booking.id}>
+                        <td>
+                          <strong>
+                            {booking.booking_number || booking.id}
+                          </strong>
+                        </td>
+
+                        <td>{services || "Scheduled service"}</td>
+
+                        <td>
+                          {validDate
+                            ? scheduledDate.toLocaleString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                                hour: "numeric",
+                                minute: "2-digit",
+                              })
+                            : "Date to be confirmed"}
+                        </td>
+
+                        <td>{address || "Not specified"}</td>
+
+                        <td>
+                          <Status value={booking.status} />
+                        </td>
+
+                        <td>
+                          <Link
+                            className="portal-row-action"
+                            to={`/portal/bookings/${booking.id}`}
+                          >
+                            View
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyState
+              title={bookings.length ? "No bookings found" : "No bookings yet"}
+              description={
+                bookings.length
+                  ? "There are no bookings in this category."
+                  : "When you schedule a service, your appointment will appear here."
+              }
+              action={
+                bookings.length ? null : (
+                  <Link className="portal-secondary-button" to="/contact">
+                    Request a service
+                  </Link>
+                )
+              }
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }
 
 function BookingDetailsPage() {
   const { id } = useParams();
-  const booking = bookings.find((item) => item.id === id);
+  const { data, loading, error } = useResource(
+    `/bookings/${encodeURIComponent(id)}`,
+    "booking",
+  );
 
-  if (!booking)
+  const booking = data;
+
+  if (loading) {
+    return (
+      <div className="portal-page">
+        <LoadingState />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="portal-page">
+        <Link className="portal-back-button" to="/portal/bookings">
+          ← Back to bookings
+        </Link>
+        <ErrorState message={error} />
+      </div>
+    );
+  }
+
+  if (!booking) {
     return (
       <div className="portal-page">
         <PageHeading
           eyebrow="APPOINTMENT"
           title="Booking not found"
-          description="We couldn't find that sample booking."
+          description="This booking could not be found in your account."
         />
         <Link className="portal-text-link" to="/portal/bookings">
           ← Back to bookings
         </Link>
       </div>
     );
+  }
 
   return (
     <div className="portal-page">
       <Link className="portal-back-button" to="/portal/bookings">
         ← Back to bookings
       </Link>
+
       <PageHeading
         eyebrow="BOOKING DETAILS"
-        title={booking.service}
-        description={`Reference ${booking.id}`}
+        title={getServices(booking.services)}
+        description={`Reference ${booking.booking_number || booking.id}`}
       />
+
       <div className="portal-detail-grid">
         <section className="portal-panel">
           <div className="portal-panel-heading">
@@ -500,57 +907,79 @@ function BookingDetailsPage() {
             </div>
             <Status value={booking.status} />
           </div>
+
           <div className="portal-detail-list">
             <div>
-              <span>Service</span>
-              <strong>{booking.service}</strong>
-            </div>
-            <div>
               <span>Date</span>
-              <strong>{booking.date}</strong>
+              <strong>{formatDate(booking.scheduled_start)}</strong>
             </div>
             <div>
-              <span>Time</span>
-              <strong>{booking.time}</strong>
+              <span>Start time</span>
+              <strong>{formatTime(booking.scheduled_start)}</strong>
+            </div>
+            <div>
+              <span>End time</span>
+              <strong>{formatTime(booking.scheduled_end)}</strong>
             </div>
             <div>
               <span>Service address</span>
-              <strong>{booking.address}</strong>
+              <strong>{getAddress(booking)}</strong>
             </div>
             <div>
               <span>Booking reference</span>
-              <strong>{booking.id}</strong>
+              <strong>{booking.booking_number || booking.id}</strong>
             </div>
           </div>
         </section>
-        <section className="portal-panel portal-detail-summary">
-          <span className="portal-section-kicker">ESTIMATED TOTAL</span>
-          <strong>{money(booking.amount)}</strong>
-          <p>
-            Example booking total. Final charges may depend on the agreed
-            service scope.
-          </p>
-          <Link to="/portal/invoices" className="portal-secondary-button">
-            View invoices →
-          </Link>
+
+        <section className="portal-panel">
+          <span className="portal-section-kicker">SERVICES</span>
+          <h2>Included services</h2>
+
+          {Array.isArray(booking.services) && booking.services.length > 0 ? (
+            <div className="portal-detail-list">
+              {booking.services.map((service, index) => (
+                <div key={service.id || index}>
+                  <span>
+                    {service.description || service.serviceName || service.name}
+                  </span>
+                  <strong>
+                    {service.quantity ? `Quantity: ${service.quantity}` : ""}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>Service details are not available.</p>
+          )}
+
+          {booking.notes && (
+            <>
+              <h3>Additional notes</h3>
+              <p>{booking.notes}</p>
+            </>
+          )}
         </section>
       </div>
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Demonstration booking</strong>
-          <p>
-            Rescheduling and cancellation will be connected to the live booking
-            system in a later phase.
-          </p>
-        </div>
+
+      <div className="portal-panel">
+        <h2>Billing</h2>
+        <p>Check your invoices for any charges associated with this booking.</p>
+        <Link to="/portal/invoices" className="portal-secondary-button">
+          View invoices →
+        </Link>
       </div>
     </div>
   );
 }
 
 function InvoicesPage() {
+  const { data, loading, error } = useResource("/invoices", null);
   const [selected, setSelected] = useState(null);
+
+  const invoices = Array.isArray(data?.invoices) ? data.invoices : [];
+  const summary = data?.summary || {};
+
   const visibleInvoice = invoices.find((invoice) => invoice.id === selected);
 
   return (
@@ -560,154 +989,190 @@ function InvoicesPage() {
         title="My invoices"
         description="Review invoice totals, payment progress and outstanding balances."
       />
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Sample invoice records</strong>
-          <p>
-            Payment information is illustrative. No payment can be made through
-            this preview.
-          </p>
-        </div>
-      </div>
-      <div className="portal-invoice-summary">
-        <article className="portal-panel">
-          <span>Total invoiced</span>
-          <strong>{money(565)}</strong>
-          <small>Across 3 sample invoices</small>
-        </article>
-        <article className="portal-panel">
-          <span>Amount paid</span>
-          <strong className="portal-positive">{money(125)}</strong>
-          <small>Example recorded payments</small>
-        </article>
-        <article className="portal-panel">
-          <span>Outstanding</span>
-          <strong>{money(440)}</strong>
-          <small>Remaining sample balance</small>
-        </article>
-      </div>
-      <section className="portal-panel portal-table-panel">
-        <div className="portal-panel-heading">
-          <div>
-            <span className="portal-section-kicker">BILLING</span>
-            <h2>Invoice history</h2>
+
+      {loading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={error} />
+      ) : (
+        <>
+          <div className="portal-invoice-summary">
+            <article className="portal-panel">
+              <span>Total invoiced</span>
+              <strong>{money(summary.total_invoiced)}</strong>
+              <small>Across {invoices.length} invoices</small>
+            </article>
+
+            <article className="portal-panel">
+              <span>Amount paid</span>
+              <strong className="portal-positive">
+                {money(summary.total_paid)}
+              </strong>
+              <small>Recorded payments</small>
+            </article>
+
+            <article className="portal-panel">
+              <span>Outstanding</span>
+              <strong>{money(summary.outstanding_balance)}</strong>
+              <small>Remaining invoice balance</small>
+            </article>
           </div>
-        </div>
-        <div className="portal-table-wrap">
-          <table className="portal-table">
-            <thead>
-              <tr>
-                <th>INVOICE</th>
-                <th>SERVICE</th>
-                <th>ISSUED</th>
-                <th>AMOUNT</th>
-                <th>STATUS</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((invoice) => (
-                <tr key={invoice.id}>
-                  <td>
-                    <strong>{invoice.id}</strong>
-                  </td>
-                  <td>{invoice.service}</td>
-                  <td>{invoice.date}</td>
-                  <td className="portal-table-amount">
-                    {money(invoice.amount)}
-                  </td>
-                  <td>
-                    <Status value={invoice.status} />
-                  </td>
-                  <td>
-                    <button
-                      className="portal-row-action"
-                      type="button"
-                      onClick={() => setSelected(invoice.id)}
-                    >
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      {visibleInvoice && (
-        <div
-          className="portal-modal-backdrop"
-          role="presentation"
-          onClick={() => setSelected(null)}
-        >
-          <section
-            className="portal-invoice-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Invoice details"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="portal-modal-heading">
+
+          <section className="portal-panel portal-table-panel">
+            <div className="portal-panel-heading portal-table-heading">
               <div>
-                <span className="portal-section-kicker">INVOICE DETAILS</span>
-                <h2>{visibleInvoice.id}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close invoice"
-              >
-                ×
-              </button>
-            </div>
-            <div className="portal-detail-list">
-              <div>
-                <span>Service</span>
-                <strong>{visibleInvoice.service}</strong>
-              </div>
-              <div>
-                <span>Issue date</span>
-                <strong>{visibleInvoice.date}</strong>
-              </div>
-              <div>
-                <span>Due date</span>
-                <strong>{visibleInvoice.due}</strong>
-              </div>
-              <div>
-                <span>Invoice total</span>
-                <strong>{money(visibleInvoice.amount)}</strong>
-              </div>
-              <div>
-                <span>Amount paid</span>
-                <strong>{money(visibleInvoice.paid)}</strong>
-              </div>
-              <div>
-                <span>Balance</span>
-                <strong>
-                  {money(visibleInvoice.amount - visibleInvoice.paid)}
-                </strong>
-              </div>
-              <div>
-                <span>Status</span>
-                <Status value={visibleInvoice.status} />
+                <span className="portal-section-kicker">BILLING</span>
+                <h2>Invoice history</h2>
               </div>
             </div>
-            <button
-              className="portal-secondary-button portal-modal-close"
-              type="button"
+
+            {invoices.length ? (
+              <div className="portal-table-wrap">
+                <table className="portal-table portal-invoice-table">
+                  <thead>
+                    <tr>
+                      <th>INVOICE</th>
+                      <th>ISSUED</th>
+                      <th>DUE DATE</th>
+                      <th>AMOUNT</th>
+                      <th>STATUS</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoices.map((invoice) => (
+                      <tr key={invoice.id}>
+                        <td>
+                          <strong>
+                            {invoice.invoice_number || invoice.id}
+                          </strong>
+                        </td>
+                        <td>{formatDate(invoice.issue_date)}</td>
+                        <td>{formatDate(invoice.due_date)}</td>
+                        <td className="portal-table-amount">
+                          {money(invoice.total)}
+                        </td>
+                        <td>
+                          <Status value={invoice.status} />
+                        </td>
+                        <td>
+                          <button
+                            className="portal-row-action"
+                            type="button"
+                            onClick={() => setSelected(invoice.id)}
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                title="No invoices yet"
+                description="Invoices issued to your account will appear here."
+              />
+            )}
+          </section>
+
+          {visibleInvoice && (
+            <div
+              className="portal-modal-backdrop"
+              role="presentation"
               onClick={() => setSelected(null)}
             >
-              Close details
-            </button>
-          </section>
-        </div>
+              <section
+                className="portal-invoice-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Invoice details"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="portal-modal-heading">
+                  <div>
+                    <span className="portal-section-kicker">
+                      INVOICE DETAILS
+                    </span>
+                    <h2>
+                      {visibleInvoice.invoice_number || visibleInvoice.id}
+                    </h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    aria-label="Close invoice"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="portal-detail-list">
+                  <div>
+                    <span>Issue date</span>
+                    <strong>{formatDate(visibleInvoice.issue_date)}</strong>
+                  </div>
+                  <div>
+                    <span>Due date</span>
+                    <strong>{formatDate(visibleInvoice.due_date)}</strong>
+                  </div>
+                  <div>
+                    <span>Invoice total</span>
+                    <strong>{money(visibleInvoice.total)}</strong>
+                  </div>
+                  <div>
+                    <span>Amount paid</span>
+                    <strong>{money(visibleInvoice.amount_paid)}</strong>
+                  </div>
+                  <div>
+                    <span>Balance</span>
+                    <strong>{money(visibleInvoice.balance)}</strong>
+                  </div>
+                  <div>
+                    <span>Status</span>
+                    <Status value={visibleInvoice.status} />
+                  </div>
+                </div>
+
+                {Array.isArray(visibleInvoice.items) &&
+                  visibleInvoice.items.length > 0 && (
+                    <>
+                      <div className="portal-settings-divider" />
+                      <h3>Invoice items</h3>
+
+                      <div className="portal-detail-list">
+                        {visibleInvoice.items.map((item, index) => (
+                          <div key={item.id || index}>
+                            <span>{item.description || item.serviceName}</span>
+                            <strong>{money(item.lineTotal)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                <button
+                  className="portal-secondary-button portal-modal-close"
+                  type="button"
+                  onClick={() => setSelected(null)}
+                >
+                  Close details
+                </button>
+              </section>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 }
 
 function HistoryPage() {
+  const { data, loading, error } = useResource("/history", "history");
+  const history = Array.isArray(data) ? data : [];
+
   return (
     <div className="portal-page">
       <PageHeading
@@ -715,171 +1180,201 @@ function HistoryPage() {
         title="Service history"
         description="A record of services completed for your property."
       />
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Sample service history</strong>
-          <p>This timeline uses demonstration records.</p>
-        </div>
-      </div>
-      <section className="portal-panel">
-        <div className="portal-panel-heading">
-          <div>
-            <span className="portal-section-kicker">COMPLETED WORK</span>
-            <h2>Your service timeline</h2>
-          </div>
-          <span className="portal-count">1 service</span>
-        </div>
-        <div className="portal-history-item">
-          <div className="portal-history-marker">✓</div>
-          <div className="portal-history-content">
-            <span className="portal-section-kicker">NOVEMBER 15, 2026</span>
-            <h3>Patio pressure washing</h3>
-            <p>Completed service at 125 Oak Street, Springfield.</p>
-            <div className="portal-history-meta">
-              <Status value="Completed" />
-              <strong>{money(125)}</strong>
-              <span>BK-2026-003</span>
+
+      {loading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={error} />
+      ) : (
+        <section className="portal-panel">
+          <div className="portal-panel-heading">
+            <div>
+              <span className="portal-section-kicker">COMPLETED WORK</span>
+              <h2>Your service timeline</h2>
             </div>
+            <span className="portal-count">
+              {history.length} {history.length === 1 ? "service" : "services"}
+            </span>
           </div>
-        </div>
-        <EmptyState
-          title="More history will appear here"
-          description="Completed services will be added to your timeline as your account grows."
-        />
-      </section>
+
+          {history.length ? (
+            history.map((booking) => (
+              <article className="portal-history-item" key={booking.id}>
+                <div className="portal-history-marker">✓</div>
+
+                <div className="portal-history-content">
+                  <span className="portal-section-kicker">
+                    {formatDate(booking.scheduled_start).toUpperCase()}
+                  </span>
+
+                  <h3>{getServices(booking.services)}</h3>
+
+                  <p>Completed service at {getAddress(booking)}.</p>
+
+                  <div className="portal-history-meta">
+                    <Status value={booking.status} />
+                    <span>{booking.booking_number || booking.id}</span>
+                  </div>
+                </div>
+              </article>
+            ))
+          ) : (
+            <EmptyState
+              title="No completed services yet"
+              description="Completed appointments will appear in your service timeline."
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }
 
 function SettingsPage() {
+  const { data, loading, error } = useResource("/profile", "profile");
+
   const [form, setForm] = useState({
-    firstName: "Michael",
-    lastName: "Anderson",
-    email: "michael@example.com",
-    phone: "(555) 010-2040",
-    address: "125 Oak Street, Springfield",
+    firstName: "",
+    lastName: "",
+    phone: "",
+    companyName: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    postalCode: "",
   });
-  const [emailUpdates, setEmailUpdates] = useState(true);
-  const [smsUpdates, setSmsUpdates] = useState(false);
+
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
 
-  const update = (event) => {
-    setForm((current) => ({
-      ...current,
-      [event.target.name]: event.target.value,
-    }));
-    setSaved(false);
-  };
+  useEffect(() => {
+    if (!data) return;
 
-  const submit = (event) => {
+    setForm({
+      firstName: data.firstName || "",
+      lastName: data.lastName || "",
+      phone: data.phone || "",
+      companyName: data.companyName || "",
+      addressLine1: data.addressLine1 || "",
+      addressLine2: data.addressLine2 || "",
+      city: data.city || "",
+      state: data.state || "",
+      postalCode: data.postalCode || "",
+    });
+  }, [data]);
+
+  function updateField(event) {
+    const { name, value } = event.target;
+
+    setForm((current) => ({ ...current, [name]: value }));
+    setSaved(false);
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    setSaved(true);
-  };
+    setSaving(true);
+    setSaveError("");
+    setSaved(false);
+
+    try {
+      await apiRequest("/profile", {
+        method: "PATCH",
+        body: JSON.stringify(form),
+      });
+
+      setSaved(true);
+    } catch (err) {
+      setSaveError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="portal-page">
+        <LoadingState />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="portal-page">
+        <ErrorState message={error} />
+      </div>
+    );
+  }
+
+  const fields = [
+    ["firstName", "First name"],
+    ["lastName", "Last name"],
+    ["phone", "Phone number"],
+    ["companyName", "Company name"],
+    ["addressLine1", "Address line 1"],
+    ["addressLine2", "Address line 2"],
+    ["city", "City"],
+    ["state", "State"],
+    ["postalCode", "ZIP / Postal code"],
+  ];
 
   return (
     <div className="portal-page">
       <PageHeading
         eyebrow="YOUR ACCOUNT"
         title="Account settings"
-        description="Manage your contact information and communication preferences."
+        description="Manage your contact information and service address."
       />
-      <div className="portal-preview-notice">
-        <span className="portal-notice-icon">i</span>
-        <div>
-          <strong>Local preview settings</strong>
-          <p>
-            Changes are held in this page's temporary state and won't update a
-            live customer account.
-          </p>
-        </div>
-      </div>
-      <form className="portal-panel portal-settings-form" onSubmit={submit}>
-        <div className="portal-panel-heading">
-          <div>
-            <span className="portal-section-kicker">PERSONAL INFORMATION</span>
-            <h2>Your profile</h2>
+
+      <form className="portal-settings-form" onSubmit={handleSubmit}>
+        <section className="portal-panel">
+          <div className="portal-panel-heading portal-table-heading">
+            <div>
+              <span className="portal-section-kicker">PERSONAL DETAILS</span>
+              <h2>Contact information</h2>
+            </div>
           </div>
-          <span className="portal-avatar">MA</span>
-        </div>
-        <div className="portal-settings-grid">
-          <label>
-            First name
-            <input
-              name="firstName"
-              value={form.firstName}
-              onChange={update}
-              required
-            />
-          </label>
-          <label>
-            Last name
-            <input
-              name="lastName"
-              value={form.lastName}
-              onChange={update}
-              required
-            />
-          </label>
-          <label>
-            Email address
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={update}
-              required
-            />
-          </label>
-          <label>
-            Phone number
-            <input name="phone" value={form.phone} onChange={update} />
-          </label>
-          <label className="portal-settings-full">
-            Service address
-            <input name="address" value={form.address} onChange={update} />
-          </label>
-        </div>
-        <div className="portal-settings-divider" />
-        <div className="portal-settings-section-heading">
-          <div>
-            <span className="portal-section-kicker">PREFERENCES</span>
-            <h2>Notifications</h2>
-            <p>Choose which updates you would like to receive.</p>
+
+          <div className="portal-settings-grid">
+            {fields.map(([name, label]) => (
+              <label className="portal-form-field" key={name}>
+                <span>{label}</span>
+                <input
+                  name={name}
+                  value={form[name]}
+                  onChange={updateField}
+                  maxLength={name === "phone" ? 30 : 200}
+                />
+              </label>
+            ))}
+
+            <label className="portal-form-field">
+              <span>Email address</span>
+              <input value={data?.email || ""} disabled readOnly />
+              <small>
+                Contact the business if you need to change your email.
+              </small>
+            </label>
           </div>
-        </div>
-        <label className="portal-toggle-row">
-          <span>
-            <strong>Email notifications</strong>
-            <small>
-              Receive quotes, invoices and appointment updates by email.
-            </small>
-          </span>
-          <input
-            type="checkbox"
-            checked={emailUpdates}
-            onChange={(event) => setEmailUpdates(event.target.checked)}
-          />
-        </label>
-        <label className="portal-toggle-row">
-          <span>
-            <strong>SMS notifications</strong>
-            <small>Receive appointment reminders by text message.</small>
-          </span>
-          <input
-            type="checkbox"
-            checked={smsUpdates}
-            onChange={(event) => setSmsUpdates(event.target.checked)}
-          />
-        </label>
+        </section>
+
+        {saveError && <p role="alert">{saveError}</p>}
+
         <div className="portal-settings-actions">
           {saved && (
             <span className="portal-save-confirmation">
-              Preview changes saved on this page.
+              Your profile has been updated.
             </span>
           )}
-          <button className="portal-primary-button" type="submit">
-            Save changes <span>→</span>
+
+          <button
+            className="portal-primary-button"
+            type="submit"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save changes"}
           </button>
         </div>
       </form>
