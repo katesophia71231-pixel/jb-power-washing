@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const initialQuotes = [
   {
@@ -439,11 +440,9 @@ export default function QuotesPage() {
       </div>
 
       {modalOpen && (
-        <div
+        <DashboardModalOverlay
           className="quotes-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setModalOpen(false);
-          }}
+          onClose={() => setModalOpen(false)}
         >
           <section className="quotes-modal">
             <div className="quotes-modal-heading">
@@ -454,9 +453,6 @@ export default function QuotesPage() {
                 <h2>{editingId ? "Edit quote" : "Create a quote"}</h2>
                 <p>Enter customer details and the services being quoted.</p>
               </div>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                ×
-              </button>
             </div>
 
             <form onSubmit={saveQuote}>
@@ -628,15 +624,13 @@ export default function QuotesPage() {
               </div>
             </form>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
 
       {selectedQuote && (
-        <div
+        <DashboardModalOverlay
           className="quotes-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedQuote(null);
-          }}
+          onClose={() => setSelectedQuote(null)}
         >
           <section className="quotes-detail-panel">
             <div className="quotes-modal-heading">
@@ -647,7 +641,6 @@ export default function QuotesPage() {
                   {selectedQuote.status}
                 </span>
               </div>
-              <button onClick={() => setSelectedQuote(null)}>×</button>
             </div>
 
             <div className="quotes-detail-customer">
@@ -728,7 +721,7 @@ export default function QuotesPage() {
               )}
             </div>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
     </section>
   );

@@ -6,6 +6,11 @@ import rateLimit from "express-rate-limit";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import customerPortalRoutes from "./routes/customerPortal.routes.js";
+import staffRoutes from "./routes/staff.routes.js";
+import customersRoutes from "./routes/customers.routes.js";
+import notificationsRoutes from "./routes/notifications.routes.js";
+import bookingsRoutes from "./routes/bookings.routes.js";
+import servicesRoutes from "./routes/services.routes.js";
 
 import { env } from "./config/env.js";
 import { sessionMiddleware } from "./config/session.js";
@@ -54,6 +59,11 @@ app.get("/", (req, res) => {
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/customer-portal", customerPortalRoutes);
+app.use("/api/staff", staffRoutes);
+app.use("/api/customers", customersRoutes);
+app.use("/api/notifications", notificationsRoutes);
+app.use("/api/bookings", bookingsRoutes);
+app.use("/api/services", servicesRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

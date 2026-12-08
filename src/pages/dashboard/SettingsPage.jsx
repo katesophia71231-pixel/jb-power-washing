@@ -1,4 +1,6 @@
 import { useState } from "react";
+import NotificationRecycleBin from "../../features/notifications/components/NotificationRecycleBin.jsx";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const initialSettings = {
   businessName: "JB's Power Washing, LLC",
@@ -31,6 +33,7 @@ const tabs = [
   ["bookings", "Booking defaults", "03"],
   ["notifications", "Notifications", "04"],
   ["security", "Security", "05"],
+  ["recycleBin", "Recycle Bin", "06"],
 ];
 
 export default function SettingsPage() {
@@ -133,9 +136,9 @@ export default function SettingsPage() {
         <div>
           <strong>Configuration preview</strong>
           <p>
-            These settings currently update local page state only. Account
-            management, notification delivery and persistent storage will
-            require backend integration.
+            Business preferences remain local preview values. Notifications
+            and the Recycle Bin are stored with your authenticated workspace
+            account.
           </p>
         </div>
       </div>
@@ -173,6 +176,9 @@ export default function SettingsPage() {
           </div>
         </aside>
 
+        {activeTab === "recycleBin" ? (
+          <NotificationRecycleBin />
+        ) : (
         <form className="settings-panel" onSubmit={saveSettings}>
           {activeTab === "business" && (
             <>
@@ -451,14 +457,13 @@ export default function SettingsPage() {
             </div>
           </div>
         </form>
+        )}
       </div>
 
       {confirmReset && (
-        <div
+        <DashboardModalOverlay
           className="settings-reset-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setConfirmReset(false);
-          }}
+          onClose={() => setConfirmReset(false)}
         >
           <div className="settings-reset-dialog">
             <span className="settings-reset-icon">↺</span>
@@ -484,7 +489,7 @@ export default function SettingsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </DashboardModalOverlay>
       )}
     </section>
   );

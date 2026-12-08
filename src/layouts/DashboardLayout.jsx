@@ -9,6 +9,7 @@ import {
 import { useTheme } from "../app/providers/ThemeProvider.jsx";
 import { useAuth } from "../app/providers/AuthProvider.jsx";
 import PageTransition from "../components/common/PageTransition.jsx";
+import NotificationCenter from "../features/notifications/components/NotificationCenter.jsx";
 
 const groups = [
   {
@@ -38,7 +39,6 @@ const groups = [
       ["Equipment", "/dashboard/equipment", "settings"],
       ["Marketing", "/dashboard/marketing", "megaphone"],
       ["Analytics", "/dashboard/analytics", "chart"],
-      ["Notifications", "/dashboard/notifications", "bell"],
     ],
   },
   {
@@ -111,6 +111,10 @@ function getRoleLabel(roles = []) {
 }
 
 export default function DashboardLayout() {
+  return <DashboardLayoutContent />;
+}
+
+function DashboardLayoutContent() {
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -177,7 +181,7 @@ export default function DashboardLayout() {
           </span>
         </Link>
 
-        <div className="dashboard-sidebar-scroll">
+        <div className="dashboard-sidebar-scroll scrollbar-dark">
           {groups.map((group) => (
             <section className="dashboard-nav-group" key={group.label}>
               <span className="dashboard-nav-label">{group.label}</span>
@@ -197,9 +201,6 @@ export default function DashboardLayout() {
                       <Icon name={icon} size={17} />
                     </span>
                     <span className="dashboard-nav-text">{label}</span>
-                    {label === "Notifications" && (
-                      <span className="dashboard-nav-count">3</span>
-                    )}
                   </NavLink>
                 ))}
               </nav>
@@ -264,15 +265,7 @@ export default function DashboardLayout() {
               <kbd>Ctrl K</kbd>
             </label>
 
-            <button
-              className="dashboard-topbar-icon"
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
-            >
-              <Icon name="bell" size={18} />
-              <span />
-            </button>
+            <NotificationCenter bellIcon={<Icon name="bell" size={18} />} />
 
             <div className="dashboard-profile">
               <span className="dashboard-profile-avatar">{initials}</span>

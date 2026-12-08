@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const initialServices = [
   {
@@ -305,14 +306,16 @@ export default function ServicesPage() {
       </section>
 
       {selected && (
-        <div className="ops-overlay" onMouseDown={() => setSelected(null)}>
+        <DashboardModalOverlay
+          className="ops-overlay"
+          onClose={() => setSelected(null)}
+        >
           <aside
             className="ops-drawer"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="ops-drawer-top">
               <span>SERVICE DETAILS</span>
-              <button onClick={() => setSelected(null)}>×</button>
             </div>
             <div className="ops-drawer-profile">
               <span className="ops-service-icon ops-service-icon-large">✦</span>
@@ -358,11 +361,14 @@ export default function ServicesPage() {
               </button>
             </div>
           </aside>
-        </div>
+        </DashboardModalOverlay>
       )}
 
       {modal && (
-        <div className="ops-overlay" onMouseDown={() => setModal(false)}>
+        <DashboardModalOverlay
+          className="ops-overlay"
+          onClose={() => setModal(false)}
+        >
           <section
             className="ops-modal"
             onMouseDown={(event) => event.stopPropagation()}
@@ -373,7 +379,6 @@ export default function ServicesPage() {
                 <h2>{editing ? "Edit service" : "Add a service"}</h2>
                 <p>Define the service and how it is priced.</p>
               </div>
-              <button onClick={() => setModal(false)}>×</button>
             </div>
             <form onSubmit={save}>
               <label>
@@ -480,7 +485,7 @@ export default function ServicesPage() {
               </div>
             </form>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
     </div>
   );

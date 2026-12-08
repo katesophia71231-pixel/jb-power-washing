@@ -3713,3 +3713,2856 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Shared dashboard modal sizing and scroll behavior */
+.dashboard-shell
+  :is(
+    .dashboard-sidebar-scroll,
+    .crm-detail-panel,
+    .crm-form-modal,
+    .quotes-modal,
+    .quotes-detail-panel,
+    .booking-modal,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-modal,
+    .invoices-detail-panel,
+    .ops-modal,
+    .ops-drawer,
+    .ops-module-modal,
+    .ops-module-drawer,
+    .website-publish-dialog,
+    .settings-reset-dialog,
+    .crm-table-wrap,
+    .quotes-table-wrap,
+    .booking-table-wrap,
+    .invoices-table-wrap,
+    .ops-table-wrap,
+    .ops-module-table-wrap
+  ) {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.crm-detail-panel,
+.ops-drawer {
+  box-sizing: border-box;
+  width: min(580px, 100%);
+}
+
+.crm-form-modal {
+  box-sizing: border-box;
+  width: min(800px, calc(100vw - 48px));
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.quotes-modal {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 48px));
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.quotes-detail-panel {
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 48px));
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.booking-modal {
+  box-sizing: border-box;
+  width: min(820px, 100%);
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.booking-drawer,
+.calendar-detail-panel {
+  box-sizing: border-box;
+  width: min(580px, 100%);
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.invoices-modal {
+  box-sizing: border-box;
+  width: min(920px, 100%);
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.invoices-detail-panel {
+  box-sizing: border-box;
+  width: min(620px, 100%);
+  max-height: min(94vh, 1040px);
+  max-height: min(94dvh, 1040px);
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.ops-modal {
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 30px));
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(25px, 3vw, 34px);
+}
+
+.ops-module-modal {
+  box-sizing: border-box;
+  width: min(820px, 100%);
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.ops-module-drawer {
+  box-sizing: border-box;
+  width: min(590px, 100%);
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.website-publish-dialog,
+.settings-reset-dialog {
+  box-sizing: border-box;
+  width: min(500px, 100%);
+  max-height: min(92vh, 800px);
+  max-height: min(92dvh, 800px);
+  overflow-y: auto;
+  padding: clamp(26px, 3vw, 36px);
+}
+
+.crm-form-modal form,
+.quotes-modal label,
+.booking-field,
+.invoices-field,
+.ops-modal form label,
+.ops-form-field {
+  font-size: 12px;
+}
+
+.crm-form-modal form {
+  gap: 18px;
+}
+
+.crm-form-grid,
+.quotes-form-grid,
+.booking-form-grid,
+.invoices-form-grid,
+.ops-form-grid,
+.ops-module-form-grid {
+  gap: 18px;
+}
+
+.crm-form-modal input,
+.crm-form-modal select,
+.crm-form-modal textarea,
+.quotes-modal input,
+.quotes-modal textarea,
+.booking-field input,
+.booking-field select,
+.booking-field textarea,
+.invoices-field input,
+.invoices-field select,
+.invoices-field textarea,
+.ops-form-field input,
+.ops-form-field select,
+.ops-form-field textarea {
+  font-size: 13px;
+}
+
+.crm-form-modal input,
+.crm-form-modal select,
+.quotes-modal input,
+.booking-field input,
+.booking-field select,
+.invoices-field input,
+.invoices-field select,
+.ops-form-field input,
+.ops-form-field select {
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .crm-form-modal,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .invoices-modal,
+  .ops-modal,
+  .ops-module-modal {
+    width: min(100%, calc(100vw - 32px));
+    max-height: min(94vh, 1040px);
+    max-height: min(94dvh, 1040px);
+    padding: 24px;
+  }
+
+  .crm-detail-panel,
+  .ops-drawer,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-detail-panel,
+  .ops-module-drawer {
+    width: min(600px, 86vw);
+    padding: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .crm-overlay:has(.crm-form-modal),
+  .ops-overlay:has(.ops-modal) {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .crm-form-modal,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .invoices-modal,
+  .ops-modal,
+  .ops-module-modal,
+  .website-publish-dialog,
+  .settings-reset-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .crm-detail-panel,
+  .ops-drawer,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .ops-module-drawer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding: max(22px, env(safe-area-inset-top)) 22px
+      max(22px, env(safe-area-inset-bottom));
+  }
+
+  .booking-modal-backdrop,
+  .quotes-overlay,
+  .invoices-overlay,
+  .ops-module-overlay {
+    padding: 10px;
+  }
+
+  .crm-form-grid,
+  .quotes-form-grid,
+  .booking-form-grid,
+  .invoices-form-grid,
+  .ops-form-grid,
+  .ops-module-form-grid {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .crm-form-modal,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-module-modal,
+  .website-publish-dialog,
+  .settings-reset-dialog {
+    padding: 18px;
+  }
+
+  .crm-detail-panel,
+  .ops-drawer,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-detail-panel,
+  .ops-module-drawer {
+    padding: max(18px, env(safe-area-inset-top)) 18px
+      max(18px, env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes dashboard-route-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dashboard-content > .route-transition {
+  animation: dashboard-route-fade 280ms ease;
+  filter: none;
+  transform: none;
+  will-change: auto;
+}
+
+.crm-overlay:has(.crm-detail-panel),
+.booking-drawer-backdrop:has(.booking-drawer),
+.calendar-detail-backdrop:has(.calendar-detail-panel),
+.ops-overlay:has(.ops-drawer),
+.ops-module-overlay:has(.ops-module-drawer) {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.crm-detail-panel,
+.booking-drawer,
+.calendar-detail-panel,
+.ops-drawer,
+.ops-module-drawer {
+  box-sizing: border-box;
+  height: auto;
+  max-height: min(92vh, 1040px);
+  max-height: min(92dvh, 1040px);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .crm-overlay:has(.crm-detail-panel),
+  .booking-drawer-backdrop:has(.booking-drawer),
+  .calendar-detail-backdrop:has(.calendar-detail-panel),
+  .ops-overlay:has(.ops-drawer),
+  .ops-module-overlay:has(.ops-module-drawer) {
+    padding: 10px;
+  }
+
+  .crm-detail-panel,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .ops-drawer,
+  .ops-module-drawer {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 22px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .crm-detail-panel,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .ops-drawer,
+  .ops-module-drawer {
+    padding: 18px;
+  }
+}
+
+/* Persistent notification center */
+.notification-center-anchor {
+  position: relative;
+}
+
+.notification-bell-button .notification-bell-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.notification-popover,
+.notification-expanded-panel {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgb(2 6 23 / 25%);
+}
+
+.notification-popover {
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  max-height: min(560px, calc(100vh - 100px));
+  max-height: min(560px, calc(100dvh - 100px));
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  outline: none;
+  animation: notification-panel-enter 160ms ease both;
+}
+
+.notification-popover-header,
+.notification-expanded-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-eyebrow,
+.recycle-bin-eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.notification-popover-header h2,
+.notification-expanded-header h2 {
+  margin: 5px 0 4px;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.notification-popover-header p,
+.notification-expanded-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.notification-icon-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast),
+    color var(--duration-fast),
+    background var(--duration-fast);
+}
+
+.notification-icon-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.notification-popover-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notification-popover-list .notification-record {
+  padding: 14px 16px;
+}
+
+.notification-popover-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.notification-popover-footer button,
+.notification-mark-all {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  color: var(--primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.notification-popover-footer button {
+  width: 100%;
+}
+
+.notification-popover-footer button:hover,
+.notification-mark-all:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.notification-expanded-shell {
+  position: fixed;
+  z-index: 80;
+  inset: calc(var(--topbar-height) + 10px) 0 14px var(--sidebar-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.notification-expanded-panel {
+  display: grid;
+  width: min(65%, 1200px);
+  height: 84%;
+  min-height: 400px;
+  max-height: 900px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 19px;
+  outline: none;
+  pointer-events: auto;
+  animation: notification-panel-enter 180ms ease both;
+}
+
+.notification-expanded-header {
+  align-items: center;
+}
+
+.notification-expanded-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification-mark-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notification-center-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px 10px;
+}
+
+.notification-search {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.notification-search > span {
+  font-size: 18px;
+}
+
+.notification-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.notification-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 16%, transparent);
+}
+
+.notification-category-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.notification-category-filter select,
+.recycle-bin-controls select {
+  min-height: 40px;
+  max-width: 190px;
+  padding: 0 30px 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.notification-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 22px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-filter-tabs > button {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notification-filter-tabs > button:hover,
+.notification-filter-tabs > button.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.notification-filter-tabs > button span {
+  color: inherit;
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+.notification-select-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.notification-select-visible input,
+.notification-record-select {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.notification-bulk-toolbar {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.notification-bulk-toolbar strong {
+  margin-right: auto;
+  color: var(--text-strong);
+  font-size: 11px;
+}
+
+.notification-bulk-toolbar button,
+.notification-confirmation button {
+  min-height: 31px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notification-bulk-toolbar button:hover:not(:disabled),
+.notification-confirmation button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.notification-bulk-toolbar button.is-danger,
+.notification-record-actions button.is-danger,
+.notification-confirmation button.is-danger {
+  border-color: color-mix(in srgb, var(--danger) 25%, var(--border));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notification-bulk-toolbar button:disabled,
+.notification-record-actions button:disabled,
+.notification-confirmation button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notification-center-list,
+.recycle-bin-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notification-record {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transition: background var(--duration-fast);
+}
+
+.notification-record:last-child {
+  border-bottom: 0;
+}
+
+.notification-record:hover {
+  background: color-mix(in srgb, var(--bg-subtle) 70%, var(--surface));
+}
+
+.notification-record--unread {
+  background: color-mix(in srgb, var(--primary-soft) 48%, var(--surface));
+}
+
+.notification-record--archived {
+  background: color-mix(in srgb, var(--bg-subtle) 72%, var(--surface));
+}
+
+.notification-record--deleted {
+  background: color-mix(in srgb, var(--danger-soft) 35%, var(--surface));
+}
+
+.notification-record-select {
+  margin: 10px 1px 0 0;
+}
+
+.notification-record-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.notification-record-icon.type-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.notification-record-icon.type-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.notification-record-icon.type-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notification-record-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.notification-record-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.notification-record-title h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.notification-record-status {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.notification-record--unread .notification-record-status {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.notification-record--archived .notification-record-status {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.notification-record--deleted .notification-record-status {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notification-record-body > p {
+  margin: 5px 0 9px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.notification-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.notification-record-meta > * {
+  color: var(--text-muted);
+  font-size: 9px;
+}
+
+.notification-record-meta .notification-category,
+.notification-record-meta .notification-type,
+.notification-record-meta .notification-priority {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.notification-record-meta .notification-type {
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-transform: capitalize;
+}
+
+.notification-record-meta .notification-type.type-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.notification-record-meta .notification-type.type-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.notification-record-meta .notification-type.type-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notification-record-meta .notification-priority.priority-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.notification-record-meta .notification-priority.priority-low {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.notification-record-meta time {
+  margin-left: 2px;
+}
+
+.notification-record-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 190px;
+}
+
+.notification-record-actions button {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.notification-record-actions button:hover:not(:disabled) {
+  border-color: var(--border);
+  background: var(--bg-subtle);
+}
+
+.notification-record-actions button.is-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.notification-record.is-compact {
+  gap: 10px;
+  padding: 13px 15px;
+}
+
+.notification-record.is-compact .notification-record-icon {
+  width: 31px;
+  height: 31px;
+  flex-basis: 31px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.notification-record.is-compact .notification-record-title h3 {
+  font-size: 11px;
+}
+
+.notification-record.is-compact .notification-record-body > p {
+  display: -webkit-box;
+  margin: 4px 0 7px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 10px;
+}
+
+.notification-record.is-compact .notification-record-meta > * {
+  font-size: 8px;
+}
+
+.notification-record.is-compact .notification-record-actions {
+  max-width: 74px;
+}
+
+.notification-record.is-compact .notification-record-actions button {
+  padding: 0 4px;
+  font-size: 9px;
+}
+
+.notification-center-empty {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 28px 20px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.notification-center-empty > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 3px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 17px;
+}
+
+.notification-center-empty strong {
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: 13px;
+}
+
+.notification-center-empty p {
+  max-width: 320px;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.notification-center-empty button {
+  min-height: 32px;
+  margin-top: 5px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notification-error,
+.notification-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 20px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.notification-error button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notification-confirmation {
+  margin: 12px 22px;
+  padding: 14px;
+  color: var(--text);
+}
+
+.notification-confirmation h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: 12px;
+}
+
+.notification-confirmation p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.notification-confirmation > div:last-child {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.recycle-bin-panel {
+  display: flex;
+  min-height: 540px;
+  max-height: min(78vh, 960px);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.recycle-bin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.recycle-bin-header h2 {
+  margin: 5px 0;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.recycle-bin-header p {
+  max-width: 540px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ops-danger-button {
+  min-height: 38px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.ops-danger-button:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+.ops-danger-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.recycle-bin-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0 12px;
+}
+
+.recycle-bin-controls .notification-search {
+  min-height: 38px;
+}
+
+.recycle-bin-controls select {
+  min-height: 38px;
+}
+
+.recycle-bin-controls .notification-select-visible {
+  margin-left: 0;
+}
+
+.recycle-bin-bulk-toolbar {
+  margin: 0 0 8px;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.notification-popover :focus-visible,
+.notification-expanded-panel :focus-visible,
+.recycle-bin-panel :focus-visible,
+.notification-bell-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@keyframes notification-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .notification-expanded-panel {
+    width: 88%;
+    height: 74%;
+  }
+
+  .recycle-bin-controls {
+    flex-wrap: wrap;
+  }
+
+  .recycle-bin-controls .notification-search {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .notification-expanded-shell {
+    inset: 72px 0 10px;
+    padding: 10px;
+  }
+
+  .notification-expanded-panel {
+    width: min(92%, 920px);
+    height: 72%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .recycle-bin-panel {
+    min-height: 460px;
+    max-height: min(76vh, 900px);
+  }
+}
+
+@media (max-width: 600px) {
+  .notification-expanded-shell {
+    inset: 64px 0 8px;
+    padding: 8px;
+  }
+
+  .notification-expanded-panel {
+    width: 94%;
+    height: 70%;
+    border-radius: 15px;
+  }
+
+  .notification-expanded-header,
+  .notification-center-controls {
+    padding-inline: 15px;
+  }
+
+  .notification-expanded-header {
+    align-items: flex-start;
+    padding-block: 15px;
+  }
+
+  .notification-expanded-header h2 {
+    font-size: 16px;
+  }
+
+  .notification-expanded-header p {
+    max-width: 250px;
+    font-size: 10px;
+  }
+
+  .notification-expanded-header-actions {
+    gap: 5px;
+  }
+
+  .notification-mark-all {
+    min-height: 32px;
+    padding-inline: 8px;
+    font-size: 9px;
+  }
+
+  .notification-icon-button {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .notification-center-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .notification-category-filter {
+    justify-content: space-between;
+  }
+
+  .notification-category-filter select {
+    max-width: none;
+    flex: 1;
+  }
+
+  .notification-filter-tabs {
+    flex-wrap: wrap;
+    gap: 2px;
+    padding-inline: 12px;
+  }
+
+  .notification-filter-tabs > button {
+    min-height: 32px;
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+
+  .notification-select-visible {
+    margin-left: auto;
+    font-size: 9px;
+  }
+
+  .notification-bulk-toolbar {
+    gap: 5px;
+    padding-inline: 12px;
+  }
+
+  .notification-bulk-toolbar strong {
+    flex-basis: 100%;
+  }
+
+  .notification-record {
+    gap: 8px;
+    padding: 13px 14px;
+  }
+
+  .notification-record-actions {
+    flex-basis: 100%;
+    max-width: none;
+    justify-content: flex-start;
+    padding-left: 24px;
+  }
+
+  .notification-record-select {
+    margin-right: -2px;
+  }
+
+  .notification-record-title {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .notification-confirmation {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-inline: 12px;
+  }
+
+  .recycle-bin-panel {
+    min-height: 440px;
+    max-height: min(72vh, 780px);
+    padding: 17px;
+  }
+
+  .recycle-bin-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .recycle-bin-header > button {
+    align-self: flex-start;
+  }
+
+  .recycle-bin-controls > label:not(.notification-search) {
+    flex: 1;
+  }
+
+  .recycle-bin-controls select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .recycle-bin-controls .notification-select-visible {
+    flex: 0 0 auto;
+  }
+
+  .notification-error {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .notification-popover-header {
+    padding: 16px;
+  }
+
+  .notification-popover-list .notification-record {
+    flex-wrap: wrap;
+  }
+
+  .notification-popover-list .notification-record-actions {
+    flex-basis: auto;
+    max-width: none;
+    padding-left: 41px;
+  }
+
+  .notification-expanded-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100px;
+  }
+
+  .notification-mark-all {
+    order: 2;
+  }
+
+  .notification-record-meta > * {
+    font-size: 8px;
+  }
+
+  .recycle-bin-panel {
+    padding: 14px;
+  }
+
+  .recycle-bin-controls {
+    gap: 7px;
+  }
+
+  .recycle-bin-controls .notification-select-visible {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-popover,
+  .notification-expanded-panel,
+  .notification-record {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Database-backed booking workflows */
+.booking-status--pending {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+.booking-page-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 22px 14px;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.booking-page-error button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.booking-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.booking-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.booking-pagination button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.booking-pagination button:disabled,
+.booking-modal button:disabled,
+.booking-drawer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.booking-form-helper {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.booking-form-helper a,
+.booking-form-helper button {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.booking-form-helper a:hover,
+.booking-form-helper button:hover {
+  text-decoration: underline;
+}
+
+.booking-service-field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.booking-service-field legend {
+  margin-bottom: 9px;
+  color: var(--text-strong);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.booking-service-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.booking-service-option {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.booking-service-option.is-selected {
+  border-color: color-mix(in srgb, var(--primary) 52%, var(--border));
+  background: color-mix(in srgb, var(--primary-soft) 46%, var(--surface));
+}
+
+.booking-service-option > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.booking-service-option > label input {
+  width: 16px;
+  min-height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+}
+
+.booking-service-option > label span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.booking-service-option > label strong {
+  color: var(--text-strong);
+  font-size: 11px;
+}
+
+.booking-service-option > label small {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.booking-service-option-fields {
+  display: grid;
+  grid-template-columns: minmax(60px, 0.65fr) minmax(90px, 1fr);
+  gap: 8px;
+  margin: 10px 0 0 24px;
+}
+
+.booking-service-option-fields label {
+  display: grid;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.booking-service-option-fields input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.booking-option-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.booking-add-service-toggle {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.booking-quick-service {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-subtle);
+}
+
+.booking-quick-service > strong {
+  color: var(--text-strong);
+  font-size: 12px;
+}
+
+.booking-quick-service .booking-form-grid {
+  gap: 10px;
+}
+
+.booking-quick-service .booking-field {
+  font-size: 10px;
+}
+
+.booking-quick-service .booking-field input {
+  min-height: 38px;
+  font-size: 11px;
+}
+
+.booking-total-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.booking-total-preview strong {
+  color: var(--text-strong);
+  font-size: 16px;
+}
+
+.booking-form-assistive {
+  display: block;
+  margin-top: 9px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.booking-detail-service {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+}
+
+.booking-detail-service strong {
+  font-size: 12px;
+}
+
+.booking-detail-service span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.booking-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booking-status-actions button {
+  min-height: 35px;
+  padding-inline: 10px;
+  font-size: 10px;
+}
+
+.booking-cancel-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 10px;
+  background: var(--danger-soft);
+}
+
+.booking-cancel-confirm strong {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.booking-cancel-confirm p {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.booking-cancel-confirm > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.booking-cancel-confirm button {
+  min-height: 34px;
+  padding-inline: 9px;
+  font-size: 10px;
+}
+
+.calendar-month-date-button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.calendar-month-event {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calendar-month-event--pending {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+@media (max-width: 680px) {
+  .booking-toolbar {
+    align-items: stretch;
+  }
+
+  .booking-toolbar > * {
+    min-width: 0;
+    flex: 1 1 145px;
+  }
+
+  .booking-search {
+    flex-basis: 100%;
+  }
+
+  .booking-service-options {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-form-helper {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .booking-page-error {
+    margin-inline: 12px;
+  }
+}
+
+/* Dashboard-wide panel sizing */
+.dashboard-modal-overlay
+  :is(
+    .crm-form-modal,
+    .quotes-modal,
+    .booking-modal,
+    .invoices-modal,
+    .ops-modal,
+    .ops-module-modal,
+    .website-publish-dialog,
+    .settings-reset-dialog,
+    .crm-detail-panel,
+    .quotes-detail-panel,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-detail-panel,
+    .ops-drawer,
+    .ops-module-drawer
+  ) {
+  max-height: min(94vh, 1120px);
+  max-height: min(94dvh, 1120px);
+  overflow-y: auto;
+}
+
+.dashboard-shell .crm-form-modal {
+  width: min(960px, calc(100vw - 64px));
+}
+
+.dashboard-shell .quotes-modal,
+.dashboard-shell .invoices-modal {
+  width: min(1080px, calc(100vw - 64px));
+}
+
+.dashboard-shell .booking-modal,
+.dashboard-shell .ops-module-modal {
+  width: min(980px, calc(100vw - 64px));
+}
+
+.dashboard-shell .ops-modal {
+  width: min(900px, calc(100vw - 64px));
+}
+
+.dashboard-shell
+  :is(
+    .crm-detail-panel,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .ops-drawer,
+    .ops-module-drawer
+  ) {
+  width: min(760px, calc(100vw - 64px));
+}
+
+.dashboard-shell .quotes-detail-panel,
+.dashboard-shell .invoices-detail-panel {
+  width: min(800px, calc(100vw - 64px));
+}
+
+@media (max-width: 760px) {
+  .dashboard-shell
+    :is(
+      .crm-form-modal,
+      .quotes-modal,
+      .booking-modal,
+      .invoices-modal,
+      .ops-modal,
+      .ops-module-modal
+    ) {
+    width: calc(100vw - 32px);
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .dashboard-shell
+    :is(
+      .crm-detail-panel,
+      .quotes-detail-panel,
+      .booking-drawer,
+      .calendar-detail-panel,
+      .invoices-detail-panel,
+      .ops-drawer,
+      .ops-module-drawer
+    ) {
+    width: min(100%, 760px);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-shell
+    :is(
+      .crm-form-modal,
+      .quotes-modal,
+      .booking-modal,
+      .invoices-modal,
+      .ops-modal,
+      .ops-module-modal,
+      .website-publish-dialog,
+      .settings-reset-dialog
+    ) {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 20px);
+  }
+
+  .dashboard-shell
+    :is(
+      .crm-detail-panel,
+      .booking-drawer,
+      .calendar-detail-panel,
+      .ops-drawer,
+      .ops-module-drawer
+    ) {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .dashboard-shell :is(.quotes-detail-panel, .invoices-detail-panel) {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+  }
+}
+
+/* Keep dashboard create/view surfaces consistent with the team dialog. */
+.dashboard-shell
+  :is(
+    .crm-overlay,
+    .quotes-overlay,
+    .booking-modal-backdrop,
+    .booking-drawer-backdrop,
+    .calendar-detail-backdrop,
+    .invoices-overlay,
+    .ops-overlay,
+    .ops-module-overlay
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 24px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(2 6 23 / 38%);
+  backdrop-filter: blur(2px);
+}
+
+.dashboard-shell
+  :is(
+    .crm-form-modal,
+    .crm-detail-panel,
+    .quotes-modal,
+    .quotes-detail-panel,
+    .booking-modal,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-modal,
+    .invoices-detail-panel,
+    .ops-modal,
+    .ops-drawer,
+    .ops-module-modal,
+    .ops-module-drawer,
+    .website-publish-dialog,
+    .settings-reset-dialog
+  ) {
+  box-sizing: border-box;
+  height: auto;
+  max-height: min(calc(100vh - 48px), 960px);
+  max-height: min(calc(100dvh - 48px), 960px);
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  box-shadow: 0 18px 54px rgb(0 0 0 / 20%);
+}
+
+.dashboard-shell
+  :is(
+    .crm-form-modal,
+    .quotes-modal,
+    .booking-modal,
+    .invoices-modal,
+    .ops-module-modal
+  ) {
+  width: min(800px, calc(100vw - 48px));
+}
+
+.dashboard-shell .ops-modal {
+  width: min(760px, calc(100vw - 48px));
+}
+
+.dashboard-shell
+  :is(
+    .crm-detail-panel,
+    .quotes-detail-panel,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-detail-panel,
+    .ops-drawer,
+    .ops-module-drawer
+  ) {
+  width: min(760px, calc(100vw - 48px));
+}
+
+.dashboard-shell :is(.website-publish-dialog, .settings-reset-dialog) {
+  width: min(500px, calc(100vw - 48px));
+}
+
+.dashboard-shell
+  :is(
+    .ops-primary,
+    .ops-primary-button,
+    .booking-primary-button,
+    .crm-primary-button
+  ) {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.dashboard-shell
+  :is(
+    .ops-primary,
+    .ops-primary-button,
+    .booking-primary-button,
+    .crm-primary-button
+  ):hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.dashboard-shell button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.dashboard-shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Final dialog sizing and scroll containment. */
+
+.dashboard-modal-overlay >
+  :is(
+    .crm-form-modal,
+    .quotes-modal,
+    .booking-modal,
+    .invoices-modal,
+    .ops-modal,
+    .ops-module-modal
+  ) {
+  max-height: none;
+  overflow: visible;
+}
+
+.dashboard-modal-overlay .crm-form-modal,
+.dashboard-modal-overlay .booking-modal,
+.dashboard-modal-overlay .ops-module-modal {
+  width: min(1040px, calc(100vw - 48px));
+}
+
+.dashboard-modal-overlay .quotes-modal,
+.dashboard-modal-overlay .invoices-modal {
+  width: min(1120px, calc(100vw - 48px));
+}
+
+.dashboard-modal-overlay .ops-modal {
+  width: min(960px, calc(100vw - 48px));
+}
+
+.dashboard-modal-overlay
+  :is(
+    .crm-detail-panel,
+    .quotes-detail-panel,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-detail-panel,
+    .ops-drawer,
+    .ops-module-drawer
+  ) {
+  width: min(840px, calc(100vw - 48px));
+  max-height: none;
+  overflow: visible;
+}
+
+.dashboard-modal-overlay :is(.website-publish-dialog, .settings-reset-dialog) {
+  width: min(520px, calc(100vw - 48px));
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .dashboard-modal-overlay
+    :is(
+      .crm-form-modal,
+      .quotes-modal,
+      .booking-modal,
+      .invoices-modal,
+      .ops-modal,
+      .ops-module-modal,
+      .crm-detail-panel,
+      .quotes-detail-panel,
+      .booking-drawer,
+      .calendar-detail-panel,
+      .invoices-detail-panel,
+      .ops-drawer,
+      .ops-module-drawer
+    ) {
+    width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-modal-overlay
+    :is(
+      .crm-form-modal,
+      .quotes-modal,
+      .booking-modal,
+      .invoices-modal,
+      .ops-modal,
+      .ops-module-modal,
+      .crm-detail-panel,
+      .quotes-detail-panel,
+      .booking-drawer,
+      .calendar-detail-panel,
+      .invoices-detail-panel,
+      .ops-drawer,
+      .ops-module-drawer
+    ) {
+    width: calc(100vw - 20px);
+    padding: 20px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-modal-overlay
+    :is(
+      .crm-form-modal,
+      .quotes-modal,
+      .booking-modal,
+      .invoices-modal,
+      .ops-modal,
+      .ops-module-modal
+    )
+    :is(
+      .crm-form-actions,
+      .quotes-form-actions,
+      .booking-modal-actions,
+      .invoices-form-actions,
+      .ops-form-actions
+    ) {
+    flex-wrap: wrap;
+  }
+}
+
+.dashboard-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: clamp(12px, 2vw, 24px);
+  overflow-x: hidden;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(2 6 23 / 58%);
+  backdrop-filter: blur(4px);
+  font-family: var(--font-body);
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) {
+  flex: 0 0 auto;
+  margin: auto;
+}
+
+.dashboard-modal-overlay button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-modal-overlay {
+    padding: 10px;
+  }
+}
+
+.dashboard-modal-overlay {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  max-height: calc(100dvh - 2rem);
+  min-height: 0;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-detail-panel,
+  .quotes-detail-panel,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-detail-panel,
+  .ops-drawer,
+  .ops-module-drawer,
+  .booking-modal,
+  .ops-module-modal,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .quotes-modal,
+  .invoices-modal,
+  .ops-modal
+) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .quotes-modal,
+  .invoices-modal,
+  .ops-modal
+) > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-modal-overlay :is(
+  .crm-form-actions,
+  .quotes-form-actions,
+  .booking-modal-actions,
+  .invoices-form-actions,
+  .ops-form-actions,
+  .ops-module-modal > footer,
+  .crm-detail-actions,
+  .quotes-detail-actions,
+  .booking-drawer-actions,
+  .ops-drawer-actions,
+  .ops-module-drawer > footer
+) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+}
+
+.dashboard-modal-overlay :is(
+  .crm-modal-heading,
+  .crm-detail-top,
+  .quotes-modal-heading,
+  .booking-modal-heading,
+  .booking-drawer-heading,
+  .invoices-modal-heading,
+  .ops-modal-heading,
+  .ops-drawer-top,
+  .ops-module-modal > header,
+  .ops-module-drawer > header
+) {
+  z-index: 2;
+  padding-right: 48px;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-detail-panel,
+  .quotes-detail-panel,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-detail-panel,
+  .ops-drawer,
+  .ops-module-drawer,
+  .booking-modal,
+  .ops-module-modal
+) > :is(
+  .crm-detail-top,
+  .quotes-modal-heading,
+  .booking-modal-heading,
+  .booking-drawer-heading,
+  .invoices-modal-heading,
+  .ops-drawer-top,
+  header
+) {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) > .dashboard-modal-close {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  align-self: flex-end;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin: 12px 12px -48px auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) > .dashboard-modal-close:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) > .dashboard-modal-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) > .dashboard-modal-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dashboard-modal-overlay :is(
+  .crm-detail-top,
+  .quotes-modal-heading,
+  .booking-modal-heading,
+  .booking-drawer-heading,
+  .invoices-modal-heading,
+  .ops-drawer-top,
+  .ops-module-drawer > header
+) {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+@media (max-width: 600px) {
+  .dashboard-modal-overlay {
+    padding: 10px;
+  }
+
+  .dashboard-modal-overlay > :is(
+    .crm-form-modal,
+    .crm-detail-panel,
+    .quotes-modal,
+    .quotes-detail-panel,
+    .booking-modal,
+    .booking-drawer,
+    .calendar-detail-panel,
+    .invoices-modal,
+    .invoices-detail-panel,
+    .ops-modal,
+    .ops-drawer,
+    .ops-module-modal,
+    .ops-module-drawer,
+    .website-publish-dialog,
+    .settings-reset-dialog
+  ) {
+    max-height: calc(100dvh - 20px);
+  }
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard-modal-panel-scroll {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 56px -12px 0 0;
+  padding-right: 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-modal-overlay > :is(
+  .crm-form-modal,
+  .crm-detail-panel,
+  .quotes-modal,
+  .quotes-detail-panel,
+  .booking-modal,
+  .booking-drawer,
+  .calendar-detail-panel,
+  .invoices-modal,
+  .invoices-detail-panel,
+  .ops-modal,
+  .ops-drawer,
+  .ops-module-modal,
+  .ops-module-drawer,
+  .website-publish-dialog,
+  .settings-reset-dialog
+) > .dashboard-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+}
+
+.dashboard-modal-panel-scroll > :is(
+  .crm-modal-heading,
+  .crm-detail-top,
+  .quotes-modal-heading,
+  .booking-modal-heading,
+  .booking-drawer-heading,
+  .invoices-modal-heading,
+  .ops-modal-heading,
+  .ops-drawer-top,
+  header
+) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--surface);
+}
+
+.dashboard-modal-overlay .invoices-modal {
+  width: min(100%, 1000px);
+  max-width: 1000px;
+  max-height: min(calc(100dvh - 48px), 920px);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 28px 90px rgb(15 23 42 / 28%);
+}
+
+.dashboard-modal-overlay .invoices-modal::before {
+  position: absolute;
+  inset: 0 28px auto;
+  height: 4px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    var(--primary-soft) 55%,
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-modal-heading {
+  justify-content: flex-start;
+  margin: 0 0 22px;
+  padding: 4px 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.invoices-title-lockup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.invoices-modal-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.invoices-title-copy h2 {
+  margin: 2px 0 4px;
+  color: var(--text-strong);
+  font-size: clamp(22px, 2.4vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.invoices-title-copy p,
+.invoices-section-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-form-grid {
+  column-gap: 20px;
+  row-gap: 0;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-field {
+  gap: 7px;
+  margin-bottom: 15px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-field input,
+.dashboard-modal-overlay .invoices-modal .invoices-field select,
+.dashboard-modal-overlay .invoices-modal .invoices-field textarea,
+.dashboard-modal-overlay .invoices-modal .invoices-line-item input {
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-field input:focus-visible,
+.dashboard-modal-overlay .invoices-modal .invoices-field select:focus-visible,
+.dashboard-modal-overlay .invoices-modal .invoices-field textarea:focus-visible,
+.dashboard-modal-overlay .invoices-modal .invoices-line-item input:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.invoices-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+
+.invoices-section-heading > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoices-section-heading h3 {
+  margin: 0 0 3px;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-items-heading {
+  align-items: center;
+  margin: 8px 0 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.invoices-section-heading--compact {
+  margin: 0;
+}
+
+.invoices-items-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.invoices-items-controls > span {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-items-controls button {
+  min-height: 36px;
+  padding-inline: 13px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-line-item {
+  grid-template-columns:
+    minmax(0, 1.7fr) minmax(88px, 0.55fr) minmax(120px, 0.8fr)
+    40px;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--bg-subtle), var(--surface));
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-line-item label {
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-line-item input {
+  min-height: 44px;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoice-remove-item {
+  width: 40px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.invoices-section-heading--payment {
+  margin: 16px 0 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-total-preview {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 15px;
+  background: var(--bg-subtle);
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-total-preview > div {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-total-preview strong {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-modal-overlay
+  .invoices-modal
+  .invoices-total-preview
+  .invoices-grand-total {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--primary);
+  background: linear-gradient(110deg, var(--primary-soft), var(--surface));
+}
+
+.dashboard-modal-overlay .invoices-modal .invoices-form-actions {
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .dashboard-modal-overlay .invoices-modal .invoices-line-item {
+    grid-template-columns: minmax(0, 1fr) minmax(84px, 0.5fr);
+  }
+
+  .dashboard-modal-overlay
+    .invoices-modal
+    .invoices-line-item
+    label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-modal-overlay .invoices-modal .invoice-remove-item {
+    width: 100%;
+  }
+
+  .dashboard-modal-overlay .invoices-modal .invoices-total-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .invoices-title-lockup {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .invoices-modal-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 12px;
+  }
+
+  .invoices-title-copy p,
+  .invoices-section-heading p {
+    font-size: 11px;
+  }
+
+  .dashboard-modal-overlay .invoices-modal .invoices-items-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .invoices-items-controls {
+    align-self: flex-end;
+  }
+
+  .dashboard-modal-overlay .invoices-modal .invoices-total-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-modal-overlay
+    .invoices-modal
+    .invoices-total-preview
+    .invoices-grand-total {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-modal-overlay .invoices-modal {
+    max-height: calc(100dvh - 20px);
+  }
+}

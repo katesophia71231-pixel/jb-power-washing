@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useInvoices } from "../../app/providers/InvoiceProvider.jsx";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const money = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -299,7 +300,10 @@ export default function PaymentsPage() {
       </section>
 
       {selected && (
-        <div className="ops-overlay" onMouseDown={() => setSelected(null)}>
+        <DashboardModalOverlay
+          className="ops-overlay"
+          onClose={() => setSelected(null)}
+        >
           <section
             className="ops-modal ops-payment-modal"
             onMouseDown={(event) => event.stopPropagation()}
@@ -312,7 +316,6 @@ export default function PaymentsPage() {
                   {selected.customer} · {selected.id}
                 </p>
               </div>
-              <button onClick={() => setSelected(null)}>×</button>
             </div>
             <div className="ops-payment-summary">
               <div>
@@ -380,7 +383,7 @@ export default function PaymentsPage() {
               </div>
             </form>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
     </div>
   );

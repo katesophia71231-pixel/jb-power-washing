@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { checkDatabaseConnection } from "../config/database.js";
 
 const router = Router();
@@ -13,8 +13,6 @@ router.get("/", async (req, res) => {
       data: {
         api: "healthy",
         database: "connected",
-        databaseName: database.database,
-        databaseUser: database.user,
         timestamp: database.server_time,
       },
     });

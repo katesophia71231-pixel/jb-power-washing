@@ -8,6 +8,21 @@ export class CustomerPortalError extends Error {
   }
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const PROFILE_FIELDS = {
+  firstName: { column: "first_name", label: "First name", max: 100, required: true },
+  lastName: { column: "last_name", label: "Last name", max: 100, required: true },
+  phone: { column: "phone", label: "Phone", max: 30 },
+  companyName: { column: "company_name", label: "Company name", max: 200 },
+  addressLine1: { column: "address_line1", label: "Address line 1", max: 200 },
+  addressLine2: { column: "address_line2", label: "Address line 2", max: 200 },
+  city: { column: "city", label: "City", max: 100 },
+  state: { column: "state", label: "State", max: 100 },
+  postalCode: { column: "postal_code", label: "Postal code", max: 20 },
+};
+
 async function getCustomer(userId) {
   const result = await pool.query(
     `SELECT
@@ -65,65 +80,57 @@ export async function getCustomerPortalProfile(userId) {
 }
 
 export async function updateCustomerPortalProfile(userId, details) {
-  const allowedFields = [
-    "firstName",
-    "lastName",
-    "phone",
-    "companyName",
-    "addressLine1",
-    "addressLine2",
-    "city",
-    "state",
-    "postalCode",
-  ];
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    throw new CustomerPortalError("Profile details must be an object.", 400);
+  }
+
+  const values = [];
+  const assignments = [];
 
   for (const field of Object.keys(details)) {
-    if (!allowedFields.includes(field)) {
+    const definition = PROFILE_FIELDS[field];
+
+    if (!definition) {
       throw new CustomerPortalError(
         `The field "${field}" cannot be updated.`,
         400,
       );
     }
-  }
 
-  const mapping = {
-    firstName: "first_name",
-    lastName: "last_name",
-    phone: "phone",
-    companyName: "company_name",
-    addressLine1: "address_line1",
-    addressLine2: "address_line2",
-    city: "city",
-    state: "state",
-    postalCode: "postal_code",
-  };
+    const value = details[field];
 
-  const customer = await getCustomer(userId);
-  const values = [];
-  const assignments = [];
-
-  for (const [key, column] of Object.entries(mapping)) {
-    if (Object.hasOwn(details, key)) {
-      const value = details[key];
-
-      if (typeof value !== "string") {
-        throw new CustomerPortalError(`The field "${key}" must be text.`, 400);
-      }
-
-      const trimmed = value.trim();
-
-      if (trimmed.length > 500) {
-        throw new CustomerPortalError(`The field "${key}" is too long.`, 400);
-      }
-
-      values.push(trimmed || null);
-      assignments.push(`${column} = $${values.length}`);
+    if (typeof value !== "string") {
+      throw new CustomerPortalError(
+        `${definition.label} must be text.`,
+        400,
+      );
     }
+
+    const trimmed = value.trim();
+
+    if (definition.required && !trimmed) {
+      throw new CustomerPortalError(
+        `${definition.label} is required.`,
+        400,
+      );
+    }
+
+    if (trimmed.length > definition.max) {
+      throw new CustomerPortalError(
+        `${definition.label} must be ${definition.max} characters or fewer.`,
+        400,
+      );
+    }
+
+    values.push(trimmed || null);
+    assignments.push(`${definition.column} = $${values.length}`);
   }
 
   if (assignments.length === 0) {
     throw new CustomerPortalError("No profile changes were provided.", 400);
   }
+
+  const customer = await getCustomer(userId);
 
   values.push(customer.id);
   const customerIdPosition = values.length;
@@ -172,7 +179,7 @@ export async function getCustomerPortalOverview(userId) {
          (SELECT COUNT(*)::int
           FROM quotes
           WHERE customer_id = $1
-            AND status IN ('draft', 'sent')) AS open_quotes,
+            AND status = 'sent') AS open_quotes,
 
          (SELECT COALESCE(
             SUM(GREATEST(total - amount_paid, 0)),
@@ -180,7 +187,7 @@ export async function getCustomerPortalOverview(userId) {
           )
           FROM invoices
           WHERE customer_id = $1
-            AND status <> 'void') AS outstanding_balance,
+            AND status NOT IN ('draft', 'void')) AS outstanding_balance,
 
          (SELECT COUNT(*)::int
           FROM bookings
@@ -235,6 +242,7 @@ export async function getCustomerPortalOverview(userId) {
            created_at AS activity_date
          FROM quotes
          WHERE customer_id = $1
+           AND status <> 'draft'
 
          UNION ALL
 
@@ -255,6 +263,7 @@ export async function getCustomerPortalOverview(userId) {
            created_at AS activity_date
          FROM invoices
          WHERE customer_id = $1
+           AND status <> 'draft'
        ) activity
        ORDER BY activity_date DESC
        LIMIT 5`,
@@ -306,6 +315,7 @@ export async function getCustomerQuotes(userId) {
        ) AS items
      FROM quotes q
      WHERE q.customer_id = $1
+       AND q.status <> 'draft'
      ORDER BY q.created_at DESC`,
     [customer.id],
   );
@@ -362,6 +372,10 @@ export async function getCustomerBookings(userId) {
 }
 
 export async function getCustomerBooking(userId, bookingId) {
+  if (typeof bookingId !== "string" || !UUID_PATTERN.test(bookingId)) {
+    throw new CustomerPortalError("Booking not found.", 404);
+  }
+
   const customer = await getCustomer(userId);
 
   const result = await pool.query(
@@ -451,6 +465,7 @@ export async function getCustomerInvoices(userId) {
          ) AS items
        FROM invoices i
        WHERE i.customer_id = $1
+         AND i.status <> 'draft'
        ORDER BY i.issue_date DESC, i.created_at DESC`,
       [customer.id],
     ),
@@ -465,7 +480,7 @@ export async function getCustomerInvoices(userId) {
          ) AS outstanding_balance
        FROM invoices
        WHERE customer_id = $1
-         AND status <> 'void'`,
+         AND status NOT IN ('draft', 'void')`,
       [customer.id],
     ),
   ]);

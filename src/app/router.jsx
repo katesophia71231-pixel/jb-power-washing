@@ -35,7 +35,6 @@ import InventoryPage from "../pages/dashboard/InventoryPage.jsx";
 import EquipmentPage from "../pages/dashboard/EquipmentPage.jsx";
 import MarketingPage from "../pages/dashboard/MarketingPage.jsx";
 import AnalyticsPage from "../pages/dashboard/AnalyticsPage.jsx";
-import NotificationsPage from "../pages/dashboard/NotificationsPage.jsx";
 import WebsiteEditorPage from "../pages/dashboard/WebsiteEditorPage.jsx";
 import SettingsPage from "../pages/dashboard/SettingsPage.jsx";
 
@@ -50,6 +49,7 @@ import { ROLES } from "../constants/roles.js";
 
 import { BookingProvider } from "./providers/BookingProvider.jsx";
 import { InvoiceProvider } from "./providers/InvoiceProvider.jsx";
+import { DashboardNotificationsProvider } from "../features/notifications/NotificationContext.jsx";
 
 const STAFF_ROLES = [ROLES.OWNER, ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF];
 
@@ -115,11 +115,13 @@ export default function AppRouter() {
         path="dashboard"
         element={
           <ProtectedRoute allowedRoles={STAFF_ROLES}>
-            <BookingProvider>
-              <InvoiceProvider>
-                <DashboardLayout />
-              </InvoiceProvider>
-            </BookingProvider>
+            <DashboardNotificationsProvider>
+              <BookingProvider>
+                <InvoiceProvider>
+                  <DashboardLayout />
+                </InvoiceProvider>
+              </BookingProvider>
+            </DashboardNotificationsProvider>
           </ProtectedRoute>
         }
       >
@@ -137,7 +139,6 @@ export default function AppRouter() {
         <Route path="equipment" element={<EquipmentPage />} />
         <Route path="marketing" element={<MarketingPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
         <Route path="website" element={<WebsiteEditorPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

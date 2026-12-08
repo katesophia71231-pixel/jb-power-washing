@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const money = (value) =>
   new Intl.NumberFormat("en-US", {
@@ -285,11 +286,9 @@ export default function OperationsModule({ config }) {
       </div>
 
       {modalOpen && (
-        <div
+        <DashboardModalOverlay
           className="ops-module-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setModalOpen(false);
-          }}
+          onClose={() => setModalOpen(false)}
         >
           <form className="ops-module-modal" onSubmit={saveRecord}>
             <header>
@@ -301,9 +300,6 @@ export default function OperationsModule({ config }) {
                     : `New ${config.singular}`}
                 </h2>
               </div>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                ×
-              </button>
             </header>
 
             <div className="ops-module-form-grid">
@@ -327,15 +323,13 @@ export default function OperationsModule({ config }) {
               </button>
             </footer>
           </form>
-        </div>
+        </DashboardModalOverlay>
       )}
 
       {selected && (
-        <div
+        <DashboardModalOverlay
           className="ops-module-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
-          }}
+          onClose={() => setSelected(null)}
         >
           <aside className="ops-module-drawer">
             <header>
@@ -343,7 +337,6 @@ export default function OperationsModule({ config }) {
                 <span>{config.eyebrow}</span>
                 <h2>{config.singular} details</h2>
               </div>
-              <button onClick={() => setSelected(null)}>×</button>
             </header>
 
             <div className="ops-detail-list">
@@ -377,7 +370,7 @@ export default function OperationsModule({ config }) {
               </button>
             </footer>
           </aside>
-        </div>
+        </DashboardModalOverlay>
       )}
     </section>
   );

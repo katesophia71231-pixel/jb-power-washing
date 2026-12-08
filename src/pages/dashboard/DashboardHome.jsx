@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useDashboardNotifications } from "../../features/notifications/NotificationContext.jsx";
+import { formatNotificationDate } from "../../features/notifications/components/NotificationRecord.jsx";
 
 const stats = [
   {
@@ -106,33 +108,6 @@ const jobs = [
   },
 ];
 
-const activity = [
-  {
-    title: "New quote request received",
-    detail: "Michael Anderson · Driveway cleaning",
-    time: "12 min ago",
-    icon: "Q",
-  },
-  {
-    title: "Invoice payment recorded",
-    detail: "Invoice #INV-0248 · $420.00",
-    time: "38 min ago",
-    icon: "$",
-  },
-  {
-    title: "Booking confirmed",
-    detail: "Sarah Mitchell · House washing",
-    time: "1 hour ago",
-    icon: "B",
-  },
-  {
-    title: "New customer registered",
-    detail: "James Wilson",
-    time: "3 hours ago",
-    icon: "+",
-  },
-];
-
 function SectionHeading({ title, action, to }) {
   return (
     <div className="overview-section-heading">
@@ -148,7 +123,11 @@ function SectionHeading({ title, action, to }) {
 
 export default function DashboardHome() {
   const [period, setPeriod] = useState("7 days");
+  const { notifications } = useDashboardNotifications();
   const chart = revenueData[period];
+  const recentNotifications = notifications
+    .filter((item) => !item.deletedAt && !item.archivedAt)
+    .slice(0, 4);
 
   const hour = new Date().getHours();
   const greeting =
@@ -321,22 +300,26 @@ export default function DashboardHome() {
         </article>
 
         <article className="overview-panel">
-          <SectionHeading
-            title="Recent activity"
-            action="View all"
-            to="/dashboard/notifications"
-          />
+          <SectionHeading title="Recent notifications" />
           <div className="overview-activity">
-            {activity.map((item) => (
-              <div className="overview-activity-item" key={item.title}>
-                <span className="overview-activity-icon">{item.icon}</span>
-                <div>
-                  <strong>{item.title}</strong>
-                  <p>{item.detail}</p>
-                  <span>{item.time}</span>
+            {recentNotifications.length ? (
+              recentNotifications.map((item) => (
+                <div className="overview-activity-item" key={item.id}>
+                  <span className="overview-activity-icon">
+                    {item.category.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.message}</p>
+                    <span>{formatNotificationDate(item.createdAt)}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="overview-activity-empty">
+                New workspace notifications will appear here.
+              </p>
+            )}
           </div>
         </article>
       </section>

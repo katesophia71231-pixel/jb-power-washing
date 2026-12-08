@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useBookings } from "../../app/providers/BookingProvider.jsx";
 import { useInvoices } from "../../app/providers/InvoiceProvider.jsx";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const blankForm = {
   bookingId: "",
@@ -595,26 +596,51 @@ export default function InvoicesPage() {
       </div>
 
       {modalOpen && (
-        <div
+        <DashboardModalOverlay
           className="invoices-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setModalOpen(false);
-          }}
+          onClose={() => setModalOpen(false)}
         >
           <section className="invoices-modal">
             <div className="invoices-modal-heading">
-              <div>
-                <span className="invoices-eyebrow">
-                  {editingId ? "UPDATE INVOICE" : "NEW INVOICE"}
+              <div className="invoices-title-lockup">
+                <span className="invoices-modal-icon" aria-hidden="true">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" />
+                    <path d="M14 3.75v4h4M8.5 12h7M8.5 15.5h7" />
+                  </svg>
                 </span>
-                <h2>{editingId ? "Edit invoice" : "Create an invoice"}</h2>
+                <div className="invoices-title-copy">
+                  <span className="invoices-eyebrow">
+                    {editingId ? "UPDATE INVOICE" : "NEW INVOICE"}
+                  </span>
+                  <h2>{editingId ? "Edit invoice" : "Create an invoice"}</h2>
+                  <p>
+                    {editingId
+                      ? "Update billing details and line items for this invoice."
+                      : "Create a clear, itemized invoice for your customer."}
+                  </p>
+                </div>
               </div>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                ×
-              </button>
             </div>
 
             <form onSubmit={saveInvoice}>
+              <div className="invoices-section-heading">
+                <span aria-hidden="true">01</span>
+                <div>
+                  <h3>Customer & schedule</h3>
+                  <p>Choose a booking and confirm the billing details.</p>
+                </div>
+              </div>
+
               <div className="invoices-form-grid">
                 <label className="invoices-field invoices-field--full">
                   Link a booking
@@ -695,10 +721,22 @@ export default function InvoicesPage() {
               </div>
 
               <div className="invoices-items-heading">
-                <h3>Invoice line items</h3>
-                <button type="button" onClick={addItem}>
-                  + Add item
-                </button>
+                <div className="invoices-section-heading invoices-section-heading--compact">
+                  <span aria-hidden="true">02</span>
+                  <div>
+                    <h3>Invoice line items</h3>
+                    <p>Itemize the work and pricing on this invoice.</p>
+                  </div>
+                </div>
+                <div className="invoices-items-controls">
+                  <span>
+                    {form.items.length}{" "}
+                    {form.items.length === 1 ? "item" : "items"}
+                  </span>
+                  <button type="button" onClick={addItem}>
+                    + Add item
+                  </button>
+                </div>
               </div>
 
               {form.items.map((item, index) => (
@@ -750,6 +788,14 @@ export default function InvoicesPage() {
                   </button>
                 </div>
               ))}
+
+              <div className="invoices-section-heading invoices-section-heading--payment">
+                <span aria-hidden="true">03</span>
+                <div>
+                  <h3>Payment & summary</h3>
+                  <p>Apply tax, record payments and review the balance.</p>
+                </div>
+              </div>
 
               <div className="invoices-form-grid invoices-form-bottom">
                 <label className="invoices-field">
@@ -824,17 +870,15 @@ export default function InvoicesPage() {
               </div>
             </form>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
 
       {selected && (
-        <div
+        <DashboardModalOverlay
           className="invoices-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelected(null);
-              setError("");
-            }
+          onClose={() => {
+            setSelected(null);
+            setError("");
           }}
         >
           <aside className="invoices-detail-panel">
@@ -846,14 +890,6 @@ export default function InvoicesPage() {
                   {effectiveStatus(selected)}
                 </span>
               </div>
-              <button
-                onClick={() => {
-                  setSelected(null);
-                  setError("");
-                }}
-              >
-                ×
-              </button>
             </div>
 
             <div className="invoices-detail-section">
@@ -955,7 +991,7 @@ export default function InvoicesPage() {
                 )}
             </div>
           </aside>
-        </div>
+        </DashboardModalOverlay>
       )}
     </section>
   );

@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useBookings } from "../../app/providers/BookingProvider.jsx";
+import BookingDetailsPanel from "../../features/bookings/components/BookingDetailsPanel.jsx";
+import BookingFormModal from "../../features/bookings/components/BookingFormModal.jsx";
 
 const statusClass = (status) =>
-  `booking-status booking-status--${status.toLowerCase().replaceAll(" ", "-")}`;
+  `booking-status booking-status--${status.replaceAll("_", "-")}`;
 
 const money = (value) =>
   new Intl.NumberFormat("en-US", {
@@ -44,11 +46,12 @@ const formatTime = (value) => {
 };
 
 export default function CalendarPage() {
-  const { bookings } = useBookings();
+  const { bookings, loading, error, canManage, refreshOptions } = useBookings();
   const [view, setView] = useState("week");
   const [currentDate, setCurrentDate] = useState(() => new Date());
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [selected, setSelected] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const today = dateKey(new Date());
 
@@ -56,8 +59,8 @@ export default function CalendarPage() {
     () =>
       bookings.filter(
         (booking) =>
-          booking.status !== "Cancelled" &&
-          (statusFilter === "All" || booking.status === statusFilter),
+          booking.statusValue !== "cancelled" &&
+          (statusFilter === "all" || booking.statusValue === statusFilter),
       ),
     [bookings, statusFilter],
   );
@@ -71,11 +74,6 @@ export default function CalendarPage() {
     currentDate.getFullYear(),
     currentDate.getMonth(),
     1,
-  );
-  const monthEnd = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth() + 1,
-    0,
   );
   const monthGridStart = startOfWeek(monthStart);
   const monthGridDays = Array.from({ length: 42 }, (_, index) =>
@@ -97,6 +95,7 @@ export default function CalendarPage() {
   const weekBookings = visibleBookings.filter((booking) =>
     weekDays.some((day) => dateKey(day) === booking.date),
   );
+  const selected = bookings.find((booking) => booking.id === selectedId);
 
   const changePeriod = (direction) => {
     setCurrentDate((current) => {
@@ -180,7 +179,7 @@ export default function CalendarPage() {
           <strong>
             {
               visibleBookings.filter((booking) =>
-                ["Scheduled", "Confirmed"].includes(booking.status),
+                ["pending", "confirmed"].includes(booking.statusValue),
               ).length
             }
           </strong>
@@ -190,7 +189,7 @@ export default function CalendarPage() {
           <strong>
             {
               visibleBookings.filter(
-                (booking) => booking.status === "In Progress",
+                (booking) => booking.statusValue === "in_progress",
               ).length
             }
           </strong>
@@ -220,13 +219,13 @@ export default function CalendarPage() {
               aria-label="Filter calendar by status"
             >
               {[
-                "All",
-                "Scheduled",
-                "Confirmed",
-                "In Progress",
-                "Completed",
+                ["all", "All statuses"],
+                ["pending", "Pending"],
+                ["confirmed", "Confirmed"],
+                ["in_progress", "In progress"],
+                ["completed", "Completed"],
               ].map((status) => (
-                <option key={status}>{status}</option>
+                <option key={status[0]} value={status[0]}>{status[1]}</option>
               ))}
             </select>
 
@@ -274,12 +273,12 @@ export default function CalendarPage() {
                       <button
                         className="calendar-event"
                         key={booking.id}
-                        onClick={() => setSelected(booking)}
+                        onClick={() => setSelectedId(booking.id)}
                       >
                         <strong>{formatTime(booking.time)}</strong>
                         <span>{booking.customer}</span>
                         <small>{booking.service}</small>
-                        <span className={statusClass(booking.status)}>
+                        <span className={statusClass(booking.statusValue)}>
                           {booking.status}
                         </span>
                       </button>
@@ -305,27 +304,35 @@ export default function CalendarPage() {
               const inMonth = day.getMonth() === currentDate.getMonth();
 
               return (
-                <button
+                <div
                   className={`calendar-month-cell ${!inMonth ? "outside-month" : ""} ${key === today ? "is-today" : ""}`}
                   key={key}
-                  onClick={() => {
-                    setCurrentDate(day);
-                    setView("day");
-                  }}
                 >
-                  <span className="calendar-month-date">{day.getDate()}</span>
+                  <button
+                    type="button"
+                    className="calendar-month-date-button"
+                    onClick={() => {
+                      setCurrentDate(day);
+                      setView("day");
+                    }}
+                    aria-label={`View ${day.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`}
+                  >
+                    <span className="calendar-month-date">{day.getDate()}</span>
+                  </button>
                   {dayBookings.slice(0, 3).map((booking) => (
-                    <span
+                    <button
+                      type="button"
                       className={`calendar-month-event calendar-month-event--${booking.status.toLowerCase().replaceAll(" ", "-")}`}
                       key={booking.id}
+                      onClick={() => setSelectedId(booking.id)}
                     >
                       {formatTime(booking.time)} · {booking.customer}
-                    </span>
+                    </button>
                   ))}
                   {dayBookings.length > 3 && (
                     <small>+{dayBookings.length - 3} more</small>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>
@@ -355,7 +362,7 @@ export default function CalendarPage() {
                 <button
                   className="calendar-day-appointment"
                   key={booking.id}
-                  onClick={() => setSelected(booking)}
+                  onClick={() => setSelectedId(booking.id)}
                 >
                   <div className="calendar-appointment-time">
                     <strong>{formatTime(booking.time)}</strong>
@@ -368,7 +375,7 @@ export default function CalendarPage() {
                   </div>
                   <div className="calendar-appointment-meta">
                     <strong>{money(booking.price)}</strong>
-                    <span className={statusClass(booking.status)}>
+                    <span className={statusClass(booking.statusValue)}>
                       {booking.status}
                     </span>
                   </div>
@@ -380,7 +387,7 @@ export default function CalendarPage() {
 
         <div className="calendar-legend">
           {[
-            ["Scheduled", "scheduled"],
+            ["Pending", "pending"],
             ["Confirmed", "confirmed"],
             ["In Progress", "in-progress"],
             ["Completed", "completed"],
@@ -398,80 +405,26 @@ export default function CalendarPage() {
         </div>
       </section>
 
+      {loading && <div className="calendar-empty" role="status">Loading scheduled bookings…</div>}
+      {error && <div className="booking-page-error" role="alert">{error}</div>}
       {selected && (
-        <div
-          className="calendar-detail-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
+        <BookingDetailsPanel
+          booking={selected}
+          onClose={() => setSelectedId(null)}
+          onEdit={() => {
+            if (!canManage) return;
+            setSelectedId(null);
+            setEditingId(selected.id);
+            refreshOptions().catch(() => {});
           }}
-        >
-          <aside className="calendar-detail-panel">
-            <div className="calendar-detail-heading">
-              <div>
-                <span className="bookings-eyebrow">APPOINTMENT</span>
-                <h2>{selected.id}</h2>
-              </div>
-              <button
-                onClick={() => setSelected(null)}
-                aria-label="Close details"
-              >
-                ×
-              </button>
-            </div>
-
-            <span className={statusClass(selected.status)}>
-              {selected.status}
-            </span>
-
-            <div className="calendar-detail-section">
-              <span>Customer</span>
-              <strong>{selected.customer}</strong>
-              <p>{selected.email || "No email recorded"}</p>
-              <p>{selected.phone || "No phone recorded"}</p>
-            </div>
-
-            <div className="calendar-detail-section">
-              <span>Service</span>
-              <strong>{selected.service}</strong>
-              <p>{selected.address}</p>
-            </div>
-
-            <div className="calendar-detail-section">
-              <span>Scheduled</span>
-              <strong>
-                {new Date(`${selected.date}T12:00:00`).toLocaleDateString(
-                  "en-US",
-                  {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  },
-                )}
-              </strong>
-              <p>
-                {formatTime(selected.time)} · {selected.duration} minutes
-              </p>
-            </div>
-
-            <div className="calendar-detail-section">
-              <span>Job value</span>
-              <strong>{money(selected.price)}</strong>
-            </div>
-
-            <div className="calendar-detail-section">
-              <span>Internal notes</span>
-              <p>{selected.notes || "No notes added."}</p>
-            </div>
-
-            <Link
-              className="calendar-bookings-link calendar-detail-link"
-              to="/dashboard/bookings"
-            >
-              Open booking register
-            </Link>
-          </aside>
-        </div>
+        />
+      )}
+      {editingId && canManage && (
+        <BookingFormModal
+          booking={bookings.find((booking) => booking.id === editingId)}
+          onClose={() => setEditingId(null)}
+          onSaved={() => setEditingId(null)}
+        />
       )}
     </div>
   );

@@ -12,6 +12,10 @@ import "../styles/dashboard.css";
 import "../styles/public-pages.css";
 import "../styles/auth-pages.css";
 import "../styles/dashboard-modules.css";
+import "../styles/scrollbars.css";
+
+const SCROLLBAR_VARIANT = "b";
+document.documentElement.dataset.scrollbar = SCROLLBAR_VARIANT;
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>

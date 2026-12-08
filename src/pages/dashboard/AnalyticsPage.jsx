@@ -19,7 +19,7 @@ const invoiceTotal = (invoice) => {
 };
 
 const statusColors = {
-  Scheduled: "blue",
+  Pending: "blue",
   Confirmed: "cyan",
   "In Progress": "purple",
   Completed: "green",
@@ -35,7 +35,7 @@ export default function AnalyticsPage() {
     const totalBookings = bookings.length;
     const completed = bookings.filter((item) => item.status === "Completed");
     const active = bookings.filter((item) =>
-      ["Scheduled", "Confirmed", "In Progress"].includes(item.status),
+      ["Pending", "Confirmed", "In Progress"].includes(item.status),
     );
 
     const bookedValue = bookings
@@ -113,11 +113,11 @@ export default function AnalyticsPage() {
       <div className="analytics-notice">
         <span>ⓘ</span>
         <div>
-          <strong>Preview workspace analytics</strong>
+          <strong>Booking analytics are live</strong>
           <p>
-            Figures are calculated from the current sample bookings and
-            invoices. They are not connected to a live database or historical
-            reporting system.
+            Booking figures use records from your database. Invoice figures
+            remain preview data and are not connected to a live reporting
+            system.
           </p>
         </div>
       </div>

@@ -1,91 +1,6 @@
-import { useMemo, useState } from "react";
-
-const initialCustomers = [
-  {
-    id: "CUS-001",
-    name: "Michael Anderson",
-    email: "michael@example.com",
-    phone: "+1 (555) 012-4831",
-    address: "124 Oak Street, Austin, TX",
-    type: "Residential",
-    status: "Active",
-    jobs: 8,
-    spent: 1240,
-    joined: "Oct 12, 2026",
-    notes: "Prefers morning appointments.",
-    services: ["Driveway cleaning", "House washing", "Patio cleaning"],
-  },
-  {
-    id: "CUS-002",
-    name: "Sarah Mitchell",
-    email: "sarah@example.com",
-    phone: "+1 (555) 019-2240",
-    address: "82 Lakeview Drive, Austin, TX",
-    type: "Residential",
-    status: "Active",
-    jobs: 5,
-    spent: 875,
-    joined: "Oct 18, 2026",
-    notes: "Interested in recurring exterior cleaning.",
-    services: ["House washing", "Window cleaning"],
-  },
-  {
-    id: "CUS-003",
-    name: "James Wilson",
-    email: "james@example.com",
-    phone: "+1 (555) 016-8302",
-    address: "450 Commerce Avenue, Austin, TX",
-    type: "Commercial",
-    status: "Active",
-    jobs: 12,
-    spent: 3480,
-    joined: "Sep 03, 2026",
-    notes: "Commercial property customer.",
-    services: ["Roof cleaning", "Parking area cleaning"],
-  },
-  {
-    id: "CUS-004",
-    name: "Emily Davis",
-    email: "emily@example.com",
-    phone: "+1 (555) 014-9912",
-    address: "19 Willow Lane, Austin, TX",
-    type: "Residential",
-    status: "Lead",
-    jobs: 0,
-    spent: 0,
-    joined: "Nov 28, 2026",
-    notes: "Requested a quote but has not booked yet.",
-    services: [],
-  },
-  {
-    id: "CUS-005",
-    name: "Robert Taylor",
-    email: "robert@example.com",
-    phone: "+1 (555) 018-7721",
-    address: "600 Market Street, Austin, TX",
-    type: "Commercial",
-    status: "Active",
-    jobs: 16,
-    spent: 5260,
-    joined: "Aug 21, 2026",
-    notes: "Manages multiple commercial properties.",
-    services: ["Building washing", "Concrete cleaning"],
-  },
-  {
-    id: "CUS-006",
-    name: "Olivia Brown",
-    email: "olivia@example.com",
-    phone: "+1 (555) 011-6723",
-    address: "37 Pine Court, Austin, TX",
-    type: "Residential",
-    status: "Inactive",
-    jobs: 2,
-    spent: 310,
-    joined: "Jul 14, 2026",
-    notes: "",
-    services: ["Driveway cleaning"],
-  },
-];
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { apiRequest } from "../../utils/apiRequest";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const emptyForm = {
   name: "",
@@ -102,19 +17,38 @@ const money = (value) =>
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(Number(value) || 0);
 
-function initials(name) {
+function initials(name = "") {
   return name
     .split(" ")
+    .filter(Boolean)
     .map((part) => part[0])
     .slice(0, 2)
     .join("")
     .toUpperCase();
 }
 
+function displayDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+}
+
+function customerCode(customer) {
+  return customer.customerCode || customer.id;
+}
+
 export default function CustomersPage() {
-  const [customers, setCustomers] = useState(initialCustomers);
+  const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
@@ -123,6 +57,27 @@ export default function CustomersPage() {
   const [form, setForm] = useState(emptyForm);
   const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState("");
+  const [pageError, setPageError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const loadCustomers = useCallback(async () => {
+    setLoading(true);
+    setPageError("");
+
+    try {
+      const result = await apiRequest("/customers");
+      setCustomers(result.data.customers || []);
+    } catch (requestError) {
+      setPageError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCustomers();
+  }, [loadCustomers]);
 
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -135,8 +90,12 @@ export default function CustomersPage() {
           customer.email,
           customer.phone,
           customer.address,
-          customer.id,
-        ].some((value) => value.toLowerCase().includes(query));
+          customerCode(customer),
+        ].some((value) =>
+          String(value || "")
+            .toLowerCase()
+            .includes(query),
+        );
 
       const matchesStatus =
         statusFilter === "All" || customer.status === statusFilter;
@@ -147,12 +106,22 @@ export default function CustomersPage() {
     });
   }, [customers, search, statusFilter, typeFilter]);
 
-  const activeCount = customers.filter((c) => c.status === "Active").length;
-  const leadCount = customers.filter((c) => c.status === "Lead").length;
-  const totalRevenue = customers.reduce((sum, c) => sum + c.spent, 0);
+  const activeCount = customers.filter(
+    (customer) => customer.status === "Active",
+  ).length;
+
+  const leadCount = customers.filter(
+    (customer) => customer.status === "Lead",
+  ).length;
+
+  const totalRevenue = customers.reduce(
+    (sum, customer) => sum + Number(customer.spent || 0),
+    0,
+  );
 
   function openCreate() {
     setEditing(null);
+    setSelected(null);
     setForm(emptyForm);
     setError("");
     setModalOpen(true);
@@ -161,20 +130,22 @@ export default function CustomersPage() {
   function openEdit(customer) {
     setEditing(customer.id);
     setForm({
-      name: customer.name,
-      email: customer.email,
-      phone: customer.phone,
-      address: customer.address,
-      type: customer.type,
-      status: customer.status,
-      notes: customer.notes,
+      name: customer.name || "",
+      email: customer.email || "",
+      phone: customer.phone || "",
+      address: customer.address || "",
+      type: customer.type || "Residential",
+      status: customer.status || "Lead",
+      notes: customer.notes || "",
     });
+    setSelected(null);
     setError("");
     setModalOpen(true);
   }
 
-  function saveCustomer(event) {
+  async function saveCustomer(event) {
     event.preventDefault();
+    setError("");
 
     if (!form.name.trim() || !form.phone.trim()) {
       setError("Customer name and phone number are required.");
@@ -189,50 +160,79 @@ export default function CustomersPage() {
       return;
     }
 
-    if (editing) {
-      setCustomers((current) =>
-        current.map((customer) =>
-          customer.id === editing
-            ? { ...customer, ...form, name: form.name.trim() }
-            : customer,
-        ),
-      );
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim() || null,
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      type: form.type,
+      status: form.status,
+      notes: form.notes.trim(),
+    };
+
+    setSaving(true);
+
+    try {
+      if (editing) {
+        const result = await apiRequest(`/customers/${editing}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+
+        const updated = result.data.customer;
+
+        setCustomers((current) =>
+          current.map((customer) =>
+            customer.id === editing ? updated : customer,
+          ),
+        );
+      } else {
+        const result = await apiRequest("/customers", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+
+        setCustomers((current) => [result.data.customer, ...current]);
+      }
+
+      setModalOpen(false);
       setSelected(null);
-    } else {
-      const customer = {
-        ...form,
-        id: `CUS-${String(Date.now()).slice(-6)}`,
-        name: form.name.trim(),
-        jobs: 0,
-        spent: 0,
-        joined: new Date().toLocaleDateString("en-US", {
-          month: "short",
-          day: "2-digit",
-          year: "numeric",
-        }),
-        services: [],
-      };
-
-      setCustomers((current) => [customer, ...current]);
+      setEditing(null);
+      setForm(emptyForm);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSaving(false);
     }
-
-    setModalOpen(false);
-    setForm(emptyForm);
-    setEditing(null);
-    setError("");
   }
 
-  function deleteCustomer(customer) {
-    const confirmed = window.confirm(
-      `Delete ${customer.name} from this preview customer list?`,
-    );
+  async function deactivateCustomer(customer) {
+    if (
+      customer.status === "Inactive" ||
+      !window.confirm(
+        `Deactivate ${customer.name}? Their customer record and service history will be retained.`,
+      )
+    ) {
+      return;
+    }
 
-    if (!confirmed) return;
+    setPageError("");
 
-    setCustomers((current) =>
-      current.filter((item) => item.id !== customer.id),
-    );
-    setSelected(null);
+    try {
+      await apiRequest(`/customers/${customer.id}`, {
+        method: "DELETE",
+      });
+
+      setCustomers((current) =>
+        current.map((item) =>
+          item.id === customer.id ? { ...item, status: "Inactive" } : item,
+        ),
+      );
+
+      setSelected(null);
+    } catch (requestError) {
+      setPageError(requestError.message);
+    }
   }
 
   return (
@@ -245,17 +245,16 @@ export default function CustomersPage() {
         </div>
 
         <button className="crm-primary-button" onClick={openCreate}>
-          <span>＋</span> Add customer
+          <span>+</span> Add customer
         </button>
       </div>
 
-      <div className="crm-preview-notice">
-        <span>ⓘ</span>
-        <p>
-          <strong>Preview data</strong> — These are demonstration records.
-          Changes are temporary and will reset when the page reloads.
-        </p>
-      </div>
+      {pageError && (
+        <div className="crm-form-error" role="alert">
+          {pageError}
+          <button onClick={loadCustomers}>Retry</button>
+        </div>
+      )}
 
       <section className="crm-stats">
         <article className="crm-stat">
@@ -276,7 +275,7 @@ export default function CustomersPage() {
         <article className="crm-stat">
           <span>Customer revenue</span>
           <strong>{money(totalRevenue)}</strong>
-          <small>Recorded sample revenue</small>
+          <small>Recorded invoice payments</small>
         </article>
       </section>
 
@@ -298,6 +297,7 @@ export default function CustomersPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search name, email, phone or ID..."
+              aria-label="Search customers"
             />
           </label>
 
@@ -324,95 +324,108 @@ export default function CustomersPage() {
         </div>
 
         <div className="crm-table-wrap">
-          <table className="crm-table">
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Contact</th>
-                <th>Type</th>
-                <th>Jobs</th>
-                <th>Total spent</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredCustomers.map((customer) => (
-                <tr key={customer.id}>
-                  <td>
-                    <button
-                      className="crm-customer-cell"
-                      onClick={() => setSelected(customer)}
-                    >
-                      <span className="crm-avatar">
-                        {initials(customer.name)}
-                      </span>
-                      <span>
-                        <strong>{customer.name}</strong>
-                        <small>{customer.id}</small>
-                      </span>
-                    </button>
-                  </td>
-                  <td>
-                    <div className="crm-contact-cell">
-                      <span>{customer.email || "No email provided"}</span>
-                      <small>{customer.phone}</small>
-                    </div>
-                  </td>
-                  <td>{customer.type}</td>
-                  <td>{customer.jobs}</td>
-                  <td className="crm-money">{money(customer.spent)}</td>
-                  <td>
-                    <span
-                      className={`crm-status crm-status--${customer.status.toLowerCase()}`}
-                    >
-                      {customer.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="crm-row-action"
-                      onClick={() => setSelected(customer)}
-                      aria-label={`View ${customer.name}`}
-                    >
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {filteredCustomers.length === 0 && (
+          {loading ? (
             <div className="crm-empty">
-              <span>⌕</span>
-              <strong>No customers found</strong>
-              <p>Try changing your search or filters.</p>
-              <button
-                onClick={() => {
-                  setSearch("");
-                  setStatusFilter("All");
-                  setTypeFilter("All");
-                }}
-              >
-                Clear filters
-              </button>
+              <strong>Loading customers...</strong>
+              <p>Retrieving customer records from the database.</p>
             </div>
+          ) : (
+            <>
+              <table className="crm-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Type</th>
+                    <th>Jobs</th>
+                    <th>Total spent</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCustomers.map((customer) => (
+                    <tr key={customer.id}>
+                      <td>
+                        <button
+                          className="crm-customer-cell"
+                          onClick={() => setSelected(customer)}
+                        >
+                          <span className="crm-avatar">
+                            {initials(customer.name)}
+                          </span>
+                          <span>
+                            <strong>{customer.name}</strong>
+                            <small>{customerCode(customer)}</small>
+                          </span>
+                        </button>
+                      </td>
+                      <td>
+                        <div className="crm-contact-cell">
+                          <span>{customer.email || "No email provided"}</span>
+                          <small>{customer.phone}</small>
+                        </div>
+                      </td>
+                      <td>{customer.type}</td>
+                      <td>{customer.jobs || 0}</td>
+                      <td className="crm-money">{money(customer.spent)}</td>
+                      <td>
+                        <span
+                          className={`crm-status crm-status--${String(customer.status || "lead").toLowerCase()}`}
+                        >
+                          {customer.status}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          className="crm-row-action"
+                          onClick={() => setSelected(customer)}
+                          aria-label={`View ${customer.name}`}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {filteredCustomers.length === 0 && (
+                <div className="crm-empty">
+                  <span>⌕</span>
+                  <strong>No customers found</strong>
+                  <p>
+                    {customers.length
+                      ? "Try changing your search or filters."
+                      : "Add your first customer to get started."}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("All");
+                      setTypeFilter("All");
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
 
       {selected && (
-        <div className="crm-overlay" onMouseDown={() => setSelected(null)}>
+        <DashboardModalOverlay
+          className="crm-overlay"
+          onClose={() => setSelected(null)}
+        >
           <aside
             className="crm-detail-panel"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="crm-detail-top">
               <span>Customer profile</span>
-              <button onClick={() => setSelected(null)} aria-label="Close">
-                ×
-              </button>
             </div>
 
             <div className="crm-profile">
@@ -421,21 +434,23 @@ export default function CustomersPage() {
               </span>
               <h2>{selected.name}</h2>
               <span
-                className={`crm-status crm-status--${selected.status.toLowerCase()}`}
+                className={`crm-status crm-status--${String(selected.status || "lead").toLowerCase()}`}
               >
                 {selected.status}
               </span>
-              <small>{selected.id}</small>
+              <small>{customerCode(selected)}</small>
             </div>
 
             <div className="crm-detail-actions">
               <button onClick={() => openEdit(selected)}>Edit customer</button>
-              <button
-                className="crm-delete-button"
-                onClick={() => deleteCustomer(selected)}
-              >
-                Delete
-              </button>
+              {selected.status !== "Inactive" && (
+                <button
+                  className="crm-delete-button"
+                  onClick={() => deactivateCustomer(selected)}
+                >
+                  Deactivate
+                </button>
+              )}
             </div>
 
             <div className="crm-detail-section">
@@ -462,11 +477,13 @@ export default function CustomersPage() {
               </div>
               <div>
                 <small>Customer since</small>
-                <strong>{selected.joined}</strong>
+                <strong>
+                  {displayDate(selected.joined || selected.createdAt)}
+                </strong>
               </div>
               <div>
                 <small>Completed jobs</small>
-                <strong>{selected.jobs}</strong>
+                <strong>{selected.jobs || 0}</strong>
               </div>
               <div>
                 <small>Total spent</small>
@@ -476,7 +493,7 @@ export default function CustomersPage() {
 
             <div className="crm-detail-section">
               <h3>Service history</h3>
-              {selected.services.length ? (
+              {Array.isArray(selected.services) && selected.services.length ? (
                 selected.services.map((service) => (
                   <div className="crm-service-item" key={service}>
                     <span>✓</span>
@@ -495,11 +512,15 @@ export default function CustomersPage() {
               </p>
             </div>
           </aside>
-        </div>
+        </DashboardModalOverlay>
       )}
 
       {modalOpen && (
-        <div className="crm-overlay" onMouseDown={() => setModalOpen(false)}>
+        <DashboardModalOverlay
+          className="crm-overlay"
+          onClose={() => !saving && setModalOpen(false)}
+          closeDisabled={saving}
+        >
           <section
             className="crm-form-modal"
             onMouseDown={(event) => event.stopPropagation()}
@@ -510,9 +531,6 @@ export default function CustomersPage() {
                 <h2>{editing ? "Edit customer" : "Add customer"}</h2>
                 <p>Enter the customer's contact and account details.</p>
               </div>
-              <button onClick={() => setModalOpen(false)} aria-label="Close">
-                ×
-              </button>
             </div>
 
             <form onSubmit={saveCustomer}>
@@ -604,23 +622,36 @@ export default function CustomersPage() {
                 />
               </label>
 
-              {error && <p className="crm-form-error">{error}</p>}
+              {error && (
+                <p className="crm-form-error" role="alert">
+                  {error}
+                </p>
+              )}
 
               <div className="crm-form-actions">
                 <button
                   type="button"
                   className="crm-cancel-button"
                   onClick={() => setModalOpen(false)}
+                  disabled={saving}
                 >
                   Cancel
                 </button>
-                <button className="crm-primary-button" type="submit">
-                  {editing ? "Save changes" : "Create customer"}
+                <button
+                  className="crm-primary-button"
+                  type="submit"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editing
+                      ? "Save changes"
+                      : "Create customer"}
                 </button>
               </div>
             </form>
           </section>
-        </div>
+        </DashboardModalOverlay>
       )}
     </div>
   );

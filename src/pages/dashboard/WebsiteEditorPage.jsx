@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import DashboardModalOverlay from "../../components/common/DashboardModalOverlay.jsx";
 
 const initialSections = [
   {
@@ -510,11 +511,9 @@ export default function WebsiteEditorPage() {
       </div>
 
       {showPublishInfo && (
-        <div
+        <DashboardModalOverlay
           className="website-publish-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowPublishInfo(false);
-          }}
+          onClose={() => setShowPublishInfo(false)}
         >
           <div className="website-publish-dialog">
             <span className="website-publish-icon">↗</span>
@@ -536,7 +535,7 @@ export default function WebsiteEditorPage() {
               Back to editor
             </button>
           </div>
-        </div>
+        </DashboardModalOverlay>
       )}
     </section>
   );
